@@ -1,0 +1,33 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
+import EssentialsLinks from '../../components/ui/EssentialsLinks.astro';
+import { taskGuides, type TaskGuide } from '../../data/taskGuides';
+
+export function getStaticPaths() {
+  return taskGuides.map(guide => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+interface Props { guide: TaskGuide }
+const { title, description, steps, reviewed } = Astro.props.guide;
+---
+<MainLayout {title} {description}>
+  <CollectionHeader {title} {description} compact breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Step-by-step guides', href: '/guides' }, { label: title }]} />
+  <article class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <ol class="max-w-3xl divide-y divide-slate-200">
+      {steps.map((step, index) => <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-4 py-6 first:pt-0 break-inside-avoid">
+        <span aria-hidden="true" class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-900 font-semibold text-white print:text-black">{index + 1}</span>
+        <div>
+          <h2 class="text-xl leading-8 text-primary-900">{step.title}</h2>
+          <p class="mt-2 max-w-prose leading-7 text-slate-700">{step.text}</p>
+          <a href={step.href} class="mt-1 inline-flex min-h-[44px] items-center font-semibold text-primary-800 underline underline-offset-4">{step.label}</a>
+          <p class="hidden break-all text-sm print:block">{new URL(step.href, Astro.site).href}</p>
+        </div>
+      </li>)}
+    </ol>
+    <footer class="border-t border-slate-300 pt-5 text-sm text-slate-700">
+      <p>Community guide updated on <time datetime={reviewed}>{new Date(reviewed).toLocaleDateString('en-GB', {dateStyle: 'long', timeZone: 'UTC'})}</time>. Check current arrangements with the provider.</p>
+      <a class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4" href="/guides">All step-by-step guides</a>
+      <EssentialsLinks />
+    </footer>
+  </article>
+</MainLayout>

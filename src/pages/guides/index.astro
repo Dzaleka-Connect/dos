@@ -1,0 +1,20 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
+import EssentialsLinks from '../../components/ui/EssentialsLinks.astro';
+import { taskGuides } from '../../data/taskGuides';
+const title = 'Step-by-step guides';
+const description = 'Find out where to start, what to ask and who to contact in Dzaleka.';
+---
+<MainLayout {title} {description}>
+  <CollectionHeader {title} {description} compact />
+  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <ul class="grid gap-x-12 sm:grid-cols-2">
+      {taskGuides.map(guide => <li class="border-t border-slate-300 py-5">
+        <h2 class="text-xl"><a class="text-primary-800 underline underline-offset-4" href={`/guides/${guide.slug}`}>{guide.title}</a></h2>
+        <p class="mt-2 max-w-prose leading-7 text-slate-700">{guide.description}</p>
+      </li>)}
+    </ul>
+    <div class="mt-5 border-t border-slate-300 pt-4"><EssentialsLinks /></div>
+  </div>
+</MainLayout>

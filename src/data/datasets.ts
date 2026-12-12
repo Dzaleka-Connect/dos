@@ -73,7 +73,7 @@ type CollectionStats = {
   latestDate: Date | null;
 };
 
-const collectionStatsCache = new Map<DatasetCollectionKey, Promise<CollectionStats>>();
+
 
 function toDate(value: unknown): Date | null {
   if (!value) return null;
@@ -127,18 +127,11 @@ function formatCount(value: number): string {
 }
 
 async function getCollectionStats(collection: DatasetCollectionKey): Promise<CollectionStats> {
-  const cached = collectionStatsCache.get(collection);
-  if (cached) {
-    return cached;
-  }
-
-  const promise = collectionLoaders[collection]().then((entries) => ({
+  const entries = await collectionLoaders[collection]();
+  return {
     count: entries.length,
     latestDate: getLatestDate(entries as Array<{ data: Record<string, unknown> }>),
-  }));
-
-  collectionStatsCache.set(collection, promise);
-  return promise;
+  };
 }
 
 function buildSearchText(dataset: {
@@ -204,7 +197,7 @@ async function buildDatasetCatalog(): Promise<DatasetEntry[]> {
     entries.map(async (entry) => {
       const data = entry.data;
       const slug = data.slug || entry.slug || entry.id.replace(/\.md$/, '');
-      const stats = data.collection ? await getCollectionStats(data.collection) : undefined;
+      const stats = data.sourceCollection ? await getCollectionStats(data.sourceCollection) : undefined;
 
       const recordCount = data.recordCount ?? stats?.count ?? null;
       const recordDisplay = recordCount !== null ? formatCount(recordCount) : data.recordMode || 'Published dataset';
@@ -227,7 +220,7 @@ async function buildDatasetCatalog(): Promise<DatasetEntry[]> {
         tags: data.tags,
         highlights: data.highlights,
         distributions: data.distributions,
-        collection: data.collection,
+        collection: data.sourceCollection,
         recordMode: data.recordMode,
         lastUpdatedFallback: data.lastUpdatedFallback,
         sourceNote: data.sourceNote,

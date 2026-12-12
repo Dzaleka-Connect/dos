@@ -2,7 +2,6 @@
 import type { CollectionEntry } from 'astro:content';
 import MainLayout from '../../layouts/MainLayout.astro';
 import CollectionHeader from '../ui/CollectionHeader.astro';
-import FeatureHeader from '../ui/FeatureHeader.astro';
 import Pagination from '../ui/Pagination.astro';
 import ServiceLogo from './ServiceLogo.astro';
 import { getServiceDirectory, serviceCategorySlug } from '../../utils/serviceDirectory';
@@ -16,13 +15,9 @@ const description = 'Organizations, schools, clinics, community groups and busin
 const pageUrl = categoryPage ? `/services/category/${serviceCategorySlug(categoryPage)}` : '/services';
 ---
 <MainLayout title={`${categoryPage ? `${categoryPage} services in Dzaleka` : title}${results.currentPage > 1 ? ` — page ${results.currentPage}` : ''}`} description={`${description}${results.currentPage > 1 ? ` Page ${results.currentPage} of ${results.totalPages}.` : ''}`}>
-  {!categoryPage && !results.query && !results.category && results.currentPage === 1 ? <FeatureHeader
-    title={title} description={description} eyebrow="Services directory"
-    image="/images/dzaleka-hero.jpeg" imageAlt="Homes, community buildings and the football ground in Dzaleka"
-    action={{ label: 'Find a service', href: '#service-search' }} secondary={{ label: 'Register a service', href: '/services/register' }}
-    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]} /> : <CollectionHeader title={title} description={description}
+  <CollectionHeader title={title} description={description}
     breadcrumbs={[{ label: 'Home', href: '/' }, ...(categoryPage ? [{ label: 'Services', href: '/services' }, { label: categoryPage }] : [{ label: 'Services' }])]}
-    action={{ label: 'Register a service', href: '/services/register' }} />}
+    action={{ label: 'Register a service', href: '/services/register' }} />
   <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
     <form action="/services" method="get" role="search" aria-label="Services directory" class="rounded border border-slate-200 bg-slate-50 p-4 sm:p-5">
       <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto]">
@@ -32,7 +27,7 @@ const pageUrl = categoryPage ? `/services/category/${serviceCategorySlug(categor
         <button type="submit" class="min-h-[44px] rounded bg-primary-900 px-6 py-2 text-sm font-medium text-white hover:bg-primary-800">Search</button>
       </div>
     </form>
-    <nav aria-label="Service shortcuts" class="mt-3 flex flex-wrap gap-x-6 text-sm"><a href="/services?category=Education" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4">Schools and courses</a><a href="/services?category=Health" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4">Healthcare</a><a href="/essentials" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4">Newcomer essentials · FR / SW / NY</a></nav>
+    <nav aria-label="Service shortcuts" class="mt-3 flex flex-wrap gap-x-6 text-sm"><a href="/services?category=Education" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4">Schools and courses</a><a href="/services?category=Health" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4">Healthcare</a><a href="/essentials" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4">Newcomer essentials</a><a href="/guides" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4">Step-by-step guides</a></nav>
 
     <section class="mt-8" aria-labelledby="service-results">
       <div class="mb-2 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">

@@ -35,6 +35,6 @@ distributions:
     href: "/submit-voice"
     format: HTML
     access: Page
-collection: "community-voices"
+sourceCollection: "community-voices"
 sourceNote: Built from the community voices collection and the associated public submission workflow.
 ---

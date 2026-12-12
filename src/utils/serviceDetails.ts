@@ -36,3 +36,13 @@ export function providerConfirmation(confirmation: SchemaOutput<typeof providerC
 export function contactLanguages(access?: SchemaOutput<typeof serviceAccessSchema>) {
   return access?.languages?.length ? access.languages : undefined;
 }
+
+// Missing fields are questions, never defaults about access or cost.
+export function accessQuestions(access?: SchemaOutput<typeof serviceAccessSchema>) {
+  return [
+    !access?.eligibility && 'Who can use the service?',
+    !access?.appointment && 'Do I need an appointment or a referral?',
+    !access?.documents && 'What documents should I bring?',
+    !access?.fees && 'Are there any fees?',
+  ].filter((question): question is string => typeof question === 'string');
+}

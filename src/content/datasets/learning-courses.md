@@ -35,6 +35,6 @@ distributions:
     href: "/api/search?q=learning&collections=courses"
     format: JSON
     access: API
-collection: courses
+sourceCollection: courses
 sourceNote: "Built from the courses collection used on the public e-learning section."
 ---

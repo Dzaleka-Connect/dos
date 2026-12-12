@@ -35,6 +35,6 @@ distributions:
     href: /marketplace/stores
     format: HTML
     access: Page
-collection: marketplace
+sourceCollection: marketplace
 sourceNote: Built from the marketplace collection and related public marketplace routes.
 ---

@@ -21,6 +21,14 @@ if (isPreview) {
   Astro.response.headers.set('Cache-Control', 'private, no-store');
   Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 }
+// Match only the archived sentence, leaving subsequent CMS edits intact.
+const correctedArchive = entry.id === 'over-100-organizations-serving-dzaleka' && !isPreview;
+const articleBody = correctedArchive && typeof entry.html === 'string'
+  ? { ...entry, html: entry.html.replace(
+      'A 24/7 primary healthcare facility serving both refugees and surrounding Malawian communities, providing comprehensive medical care, maternal health services, and health education',
+      'A health facility serving the camp and surrounding communities. Check current hours before visiting.',
+    ) }
+  : entry;
 const articleUrl = `https://services.dzaleka.com/news/${entry.id}`;
 const articleImageUrl = entry.data.image
   ? (entry.data.image.startsWith('http') ? entry.data.image : `https://services.dzaleka.com${entry.data.image}`)
@@ -210,7 +218,12 @@ const articleStructuredData = {
 
     <div class="max-w-none">
       <div class="prose prose-lg max-w-none prose-headings:text-slate-900 prose-p:text-slate-700 prose-li:text-slate-700 prose-a:text-primary-700">
-        <NewsBody entry={entry} />
+        {correctedArchive && (
+          <aside class="mb-6 border-l-4 border-primary-700 pl-4 text-base">
+            <strong>Correction, 12 December 2026.</strong> The original article described Dzaleka Health Centre as open around the clock. We could not verify those hours. Check the <a href="/services/dzaleka-health-centre">health centre listing</a> before travelling.
+          </aside>
+        )}
+        <NewsBody entry={articleBody} />
       </div>
 
       {entry.data.businessName && (

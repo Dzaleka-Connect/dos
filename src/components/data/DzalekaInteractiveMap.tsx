@@ -19,6 +19,7 @@ export interface MapPoint {
   operator?: string;
   openingHours?: string;
   encyclopediaUrl?: string;
+  serviceUrl?: string;
 }
 
 // Zoom level at or above which marker name labels are shown. Below this the
@@ -43,7 +44,7 @@ const MAP_POINTS: MapPoint[] = (rawOsmPoints as MapPoint[]).map((pt) => {
     encyclopediaUrl = '/encyclopedia/law-and-encampment-policy';
   }
 
-  return { ...pt, encyclopediaUrl };
+  return { ...pt, encyclopediaUrl: pt.encyclopediaUrl ?? encyclopediaUrl };
 });
 
 const categories = [
@@ -1033,12 +1034,15 @@ export function DzalekaInteractiveMap() {
                     <span>View on OpenStreetMap</span>
                   </a>
                 )}
+                {selectedPoint.serviceUrl && (
+                  <a href={selectedPoint.serviceUrl} className="flex min-h-[44px] items-center justify-center text-sm font-semibold text-primary-800 underline underline-offset-4">View service details</a>
+                )}
                 {selectedPoint.encyclopediaUrl && (
                   <a
                     href={selectedPoint.encyclopediaUrl}
                     className="flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 transition-colors w-full"
                   >
-                    <span>Read the history entry</span>
+                    <span>Read the encyclopedia entry</span>
                   </a>
                 )}
               </div>
@@ -1375,7 +1379,8 @@ function getPinSvgOnly(type: MapPoint['type']): string {
 }
 
 export function filterMapPoints(points: MapPoint[], query: string, category: string) {
-  const text = query.trim().toLowerCase();
+  const normalize = (text: string) => text.trim().toLowerCase().replace(/\bcenter\b/g, 'centre').replace(/healthcare centre/g, 'health centre');
+  const text = normalize(query);
   return points.filter((point) => (category === 'all' || point.type === category)
-    && (!text || [point.name, point.categoryLabel, point.description, point.zone, point.osmId].join(' ').toLowerCase().includes(text)));
+    && (!text || normalize([point.name, point.categoryLabel, point.description, point.zone, point.osmId].join(' ')).includes(text)));
 }

@@ -1,78 +1,38 @@
 ---
 import LinkArrow from '../components/ui/LinkArrow.astro';
 import { getNews } from '@dos/news';
-import { getContent } from '../lib/content';
-import { getCollection } from 'astro:content';
+import EssentialsLinks from '../components/ui/EssentialsLinks.astro';
+import { taskGuides } from '../data/taskGuides';
 import MainLayout from '../layouts/MainLayout.astro';
 import { format } from 'date-fns';
-import HomeSection from '../components/home/Section.astro';
 import TaskLinks from '../components/ui/TaskLinks.astro';
 
 export const prerender = false;
 
 const serviceTopics = [
-  {
-    href: '/services', title: 'Services and support', description: 'Local organisations and community support.',
-    icon: 'M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5M5 21H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5h4v5',
-  },
-  {
-    href: '/dzaleka-wellbeing', title: 'Health and wellbeing', description: 'Find care and support for your wellbeing.',
-    icon: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z',
-  },
-  {
-    href: '/skills-exchange', title: 'Education and skills', description: 'Find teachers and share practical skills.',
-    icon: 'M12 6.3v13m0-13C9 4.5 6 4.5 3 6.3v13c3-1.8 6-1.8 9 0m0-13c3-1.8 6-1.8 9 0v13c-3-1.8-6-1.8-9 0',
-  },
-  {
-    href: '/jobs', title: 'Jobs and opportunities', description: 'Browse vacancies and opportunities to work.',
-    icon: 'M21 13a24 24 0 0 1-18 0M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2m4 6h.01M5 20h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2Z',
-  },
-  {
-    href: '/grants-and-programs', title: 'Grants and programs', description: 'Explore funding, scholarships and support programs.',
-    icon: 'M12 3 3 8l9 5 9-5-9-5Zm-6 8v6c4 3 8 3 12 0v-6m3-3v9',
-  },
-  {
-    href: '/events', title: 'Events and culture', description: 'See what is happening in the community.',
-    icon: 'M8 7V3m8 4V3M3 11h18M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z',
-  },
-  {
-    href: 'https://visit.dzaleka.com/', title: 'Visit Dzaleka', description: 'Plan a visit and discover local experiences.',
-    icon: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3c4 5 4 13 0 18-4-5-4-13 0-18Z',
-  },
-  {
-    href: '/map', title: 'Maps and places', description: 'Find your way around Dzaleka.',
-    icon: 'm9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Zm0 0V3m6 3v15',
-  },
-  {
-    href: '/resources', title: 'Guides and resources', description: 'Read community guides and useful documents.',
-    icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6l6 6v10a2 2 0 0 1-2 2ZM13 3v6h6',
-  },
+  ['/services', 'Services directory', 'Find an organisation, its contact details and location.'],
+  ['/dzaleka-wellbeing', 'Mental health and wellbeing', 'Find emotional support and wellbeing resources.'],
+  ['/e-learning', 'Learning and training', 'Browse courses and online learning materials.'],
+  ['/grants-and-programs', 'Grants and scholarships', 'Find study opportunities and funding programmes.'],
+  ['/get-help-now#basic-support', 'Food and shelter', 'Find contacts for basic needs and urgent support.'],
+  ['/rights-navigator/legal-aid-directory', 'Legal advice', 'Find organisations that provide legal support.'],
+  ['/marketplace', 'Local businesses', 'Browse shops and products in the marketplace.'],
+  ['/skills-exchange', 'Skills exchange', 'Find someone to learn from or share your skills.'],
+  ['/events', 'Community events', 'Check event dates and locations.'],
 ];
-
-// Get upcoming events
-const events = await getContent('events');
-const upcomingEvents = events
-  .filter(event => event.data.status === 'upcoming')
-  .sort((a, b) => {
-    // Put TBA events at the end
-    const aIsTBA = a.data.isTBA || a.data.title.toLowerCase().includes('tba');
-    const bIsTBA = b.data.isTBA || b.data.title.toLowerCase().includes('tba');
-    if (aIsTBA) return 1;
-    if (bIsTBA) return -1;
-    return new Date(a.data.date).getTime() - new Date(b.data.date).getTime();
-  })
-  .slice(0, 3);
-
-// Fetch latest resources
-const allResources = await getCollection('resources');
-const latestResources = allResources
-  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
-  .slice(0, 6); // Get latest 6 resources
+const publications = [
+  ['/encyclopedia', 'Dzaleka Encyclopedia', 'Read about the camp’s history, people and institutions.'],
+  ['/culture', 'Arts and culture', 'Discover local artists, performers and community stories.'],
+  ['/photos', 'Photo archive', 'Browse photographs of life in Dzaleka.'],
+  ['/site-register', 'Site register', 'Explore landmarks and community spaces.'],
+  ['/resources', 'Research and reports', 'Find publications, documents and reference material.'],
+  ['/data', 'Data and statistics', 'Explore datasets and check their sources.'],
+];
 
 // Fetch announcements for Notice Board
 const news = await getNews();
 const announcements = news
-  .filter(item => item.data.category === 'announcement')
+  .filter(item => item.data.category === 'announcement' && new Date(item.data.date).getTime() <= Date.now())
   .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
   .slice(0, 3);
 
@@ -140,30 +100,6 @@ const homepageSchema = [
     areaServed: {
       '@id': 'https://services.dzaleka.com/encyclopedia/dzaleka-refugee-camp#entity'
     },
-    contactPoint: [
-      {
-        '@type': 'ContactPoint',
-        contactType: 'customer support',
-        email: 'dzalekaconnect@gmail.com',
-        url: 'https://services.dzaleka.com/contact',
-        areaServed: 'MW',
-        availableLanguage: ['English', 'French', 'Swahili']
-      },
-      {
-        '@type': 'ContactPoint',
-        contactType: 'emergency',
-        url: 'https://services.dzaleka.com/get-help-now',
-        areaServed: 'MW',
-        availableLanguage: ['English', 'French', 'Swahili']
-      },
-      {
-        '@type': 'ContactPoint',
-        contactType: 'technical support',
-        email: 'dzalekaconnect@gmail.com',
-        url: 'https://services.dzaleka.com/api-docs',
-        availableLanguage: ['English']
-      }
-    ],
     sameAs: [
       'https://facebook.com/dzalekaonline',
       'https://twitter.com/dzalekaconnect',
@@ -207,265 +143,101 @@ const homepageSchema = [
   twitter={seo.twitter}
   schema={homepageSchema}
 >
-  <div>
-    <section class="border-b border-slate-200 bg-slate-50" aria-labelledby="home-heading">
-      <div class="mx-auto grid max-w-7xl md:grid-cols-[55%_45%]">
-        <div class="px-4 py-7 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
-          <h1 id="home-heading" class="text-primary-900">Dzaleka Online Services</h1>
-          <p class="mt-3 max-w-lg text-base leading-7 text-slate-700">
-            Find local services, jobs, events and community information.
-          </p>
-          <form action="/search/results/" method="GET" role="search" class="mt-6 max-w-xl">
-            <label for="home-search" class="sr-only">Search Dzaleka Online Services</label>
-            <div class="flex rounded bg-white ring-1 ring-slate-500 focus-within:ring-2 focus-within:ring-primary-700">
-              <input id="home-search" type="search" name="q" placeholder="Search Dzaleka…"
-                class="min-w-0 flex-1 border-0 bg-transparent px-4 py-3 text-slate-900 placeholder-slate-500 focus:ring-0 focus-visible:outline-none" />
-              <button type="submit" class="flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-r bg-primary-900 px-4 py-3 text-sm font-medium text-white hover:bg-primary-800 sm:px-6">
-                <svg class="hidden h-5 w-5 sm:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-width="2" d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0" /></svg>
-                Search
-              </button>
-            </div>
-          </form>
-          <a href="/get-help-now" class="mt-2 flex min-h-[44px] w-fit items-center text-sm font-semibold text-red-800 underline underline-offset-4 lg:hidden">Get help now</a>
-        </div>
-        <div class="relative hidden md:block">
-          <img src="/images/dzaleka-hero.jpeg" alt="" fetchpriority="high" class="absolute inset-0 h-full w-full object-cover" />
-        </div>
+  <section class="border-b border-slate-200 bg-slate-50" aria-labelledby="home-heading">
+    <div class="wrap grid items-center gap-x-14 gap-y-5 py-7 sm:py-10 lg:grid-cols-[1fr_24rem]">
+      <div>
+        <h1 id="home-heading" class="text-primary-900">Dzaleka Online Services</h1>
+        <p class="mt-3 max-w-xl text-lg leading-7 text-slate-700">Find services, jobs and community information for Dzaleka Refugee Camp in Malawi.</p>
+        <form action="/search/results/" method="get" role="search" class="mt-5 flex max-w-2xl rounded bg-white ring-1 ring-slate-500 focus-within:ring-2 focus-within:ring-primary-700">
+          <label for="home-search" class="sr-only">Search Dzaleka Online Services</label>
+          <input id="home-search" type="search" name="q" placeholder="Search Dzaleka…" required maxlength="160" class="min-w-0 flex-1 border-0 bg-transparent px-4 py-3 text-slate-900 placeholder-slate-500 focus:ring-0" />
+          <button class="min-h-[48px] rounded-r bg-primary-900 px-5 text-base font-semibold text-white hover:bg-primary-800">Search</button>
+        </form>
       </div>
-    </section>
-
-    <div class="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8"><TaskLinks /></div>
-
-    <section class="bg-white py-10 sm:py-12" aria-labelledby="services-heading">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 id="services-heading" class="mb-6 text-2xl font-semibold text-slate-900">Information and services</h2>
-        <ul class="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-5">
-          {serviceTopics.map(({ href, title, description, icon }) => (
-            <li>
-              <a href={href} class="group flex items-start gap-4 py-3">
-                <svg class="mt-0.5 h-7 w-7 shrink-0 text-primary-800" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d={icon} /></svg>
-                <div>
-                  <h3 class="text-lg font-semibold leading-6 text-primary-800 underline decoration-primary-800/40 underline-offset-4 group-hover:text-primary-900 group-hover:decoration-2 group-hover:decoration-primary-900">{title}</h3>
-                  <p class="mt-2 text-sm leading-6 text-slate-600">{description}</p>
-                </div>
-              </a>
-            </li>
-          ))}
-        </ul>
+      <div class="border-t border-slate-300 pt-2 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+        <a href="/start-here" class="inline-flex min-h-[44px] items-center gap-2 text-lg font-semibold">New to Dzaleka? Start here <LinkArrow /></a>
+        <EssentialsLinks />
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="bg-slate-50 py-10 sm:py-12" aria-label="Community updates">
-      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-10 lg:grid-cols-3 lg:gap-12">
-          <div class="lg:col-span-2">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <h2 class="text-2xl font-semibold text-slate-900">Community notices</h2>
-              <a href="/news" class="inline-flex min-h-[44px] items-center text-sm font-medium text-primary-800 underline underline-offset-4 hover:text-primary-900">View all notices <LinkArrow class="ml-2" /></a>
-            </div>
-            <div class="divide-y divide-slate-200 border-t border-slate-200">
-              {announcements.length > 0 ? (
-                announcements.map(item => (
-                  <article class="py-5">
-                    <time datetime={new Date(item.data.date).toISOString()} class="text-sm text-slate-600">{format(new Date(item.data.date), 'd MMMM yyyy')}</time>
-                    <h3 class="mt-1 text-lg font-semibold leading-7">
-                      <a href={`/news/${item.id}`} class="text-primary-800 underline decoration-primary-800/40 underline-offset-4 hover:text-primary-900 hover:decoration-2">{item.data.title}</a>
-                    </h3>
-                    <p class="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{item.data.description}</p>
-                  </article>
-                ))
-              ) : (
-                <p class="py-6 text-sm text-slate-600">No active announcements at this time.</p>
-              )}
-            </div>
-          </div>
-          <div>
-            <h2 class="mb-4 flex min-h-[44px] items-center text-2xl font-semibold text-slate-900">Have your say</h2>
-            <p class="text-sm leading-6 text-slate-600">Help us improve Dzaleka services and share your community stories.</p>
-            <ul class="mt-5 divide-y divide-slate-200 border-y border-slate-200">
-              {[
-                { href: '/contact', label: 'Suggest a service' },
-                { href: '/submit-voice', label: 'Submit a story' },
-                { href: '/contact', label: 'Report an issue' },
-              ].map(({ href, label }) => (
-                <li><a href={href} class="flex min-h-[52px] items-center justify-between gap-3 py-3 text-sm font-medium text-primary-800 underline underline-offset-4 hover:text-primary-900">{label}<LinkArrow /></a></li>
-              ))}
-            </ul>
-          </div>
-        </div>
+  <div class="wrap py-8 sm:py-10"><TaskLinks label="What do you need to do?" /></div>
+
+  <section aria-labelledby="guides-heading" class="bg-primary-50">
+    <div class="wrap py-8 sm:py-10">
+      <div class="flex flex-wrap items-center justify-between gap-x-6">
+        <h2 id="guides-heading">Step-by-step guides</h2>
+        <a href="/guides" class="inline-flex min-h-[44px] items-center gap-2">All guides <LinkArrow /></a>
       </div>
-    </section>
-
-    <aside class="bg-primary-50 py-8" aria-label="DzalekaPay">
-      <div class="mx-auto flex max-w-7xl flex-col gap-5 px-4 sm:px-6 lg:flex-row lg:items-center lg:gap-8 lg:px-8">
-        <img src="/images/dzalekapay-logo.svg" alt="DzalekaPay" loading="lazy" class="h-9 w-auto self-start lg:self-center" />
-        <div class="flex-1">
-          <h2 class="text-xl font-semibold text-primary-900">Everyday payments in Dzaleka</h2>
-          <p class="mt-2 text-sm leading-6 text-slate-700">Accept mobile money or card payments from one simple link.</p>
-          <p class="mt-1 text-sm leading-6 text-slate-600">Not a bank, wallet, mobile-money operator, or remittance service.</p>
-        </div>
-        <a href="https://pay.dzaleka.com/" rel="noopener noreferrer" class="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded px-4 py-2.5 text-sm font-medium text-primary-900 ring-1 ring-primary-900 hover:bg-primary-100 lg:self-center">
-          Open DzalekaPay
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M9 7h8v8" /></svg>
-        </a>
-      </div>
-    </aside>
-
-    <HomeSection id="culture-heading" title="Culture and heritage" description="Art, music, poetry and performance from across the camp." href="/culture" linkLabel="Explore culture">
-      <div class="grid gap-8 lg:grid-cols-2 lg:gap-12">
-        <figure>
-          <a href="/stories/tumaini-at-dzaleka" class="block" aria-label="Read the story of Tumaini Festival at Dzaleka in 2017">
-            <img src="/images/tumaini-festival-2017-matt-smith/18.JPG" alt="Crowds gather on the festival grounds as the sun sets over Dzaleka." width="1600" height="1200" loading="lazy" class="aspect-[16/9] w-full object-cover" />
-          </a>
-          <figcaption class="mt-3 text-sm leading-6 text-slate-600">
-            Tumaini Festival, 2017. Photograph: Matt Smith.
-          </figcaption>
-        </figure>
-        <ul class="divide-y divide-slate-200 border-y border-slate-200">
-          {[
-            { href: '/photos', title: 'Photo gallery', description: 'Community life through photography.' },
-            { href: '/site-register', title: 'Site register', description: 'Landmarks, gathering places and cultural spaces.' },
-            { href: '/public-art-catalogue', title: 'Public art and visual culture', description: 'Murals, artworks and visual media from the camp.' },
-            { href: '/dancers', title: 'Dancers from Dzaleka', description: 'Dance groups and performers from Dzaleka.' },
-            { href: '/poets', title: 'Poets from Dzaleka', description: 'Poetry and spoken word from the camp.' },
-          ].map(({ href, title, description }) => (
-            <li><a href={href} class="group flex items-start justify-between gap-4 py-3">
-              <div>
-                <h3 class="text-lg font-semibold leading-6 text-primary-800 underline decoration-primary-800/40 underline-offset-4 group-hover:text-primary-900 group-hover:decoration-2">{title}</h3>
-                <p class="mt-1 text-sm leading-6 text-slate-600">{description}</p>
-              </div>
-              <LinkArrow class="mt-1 text-primary-800" />
-            </a></li>
-          ))}
-        </ul>
-      </div>
-    </HomeSection>
-
-    {upcomingEvents.length > 0 && (
-      <HomeSection id="events-heading" title="Upcoming events" description="Make time for music, culture and community." href="/events" linkLabel="View all events" tone="subtle">
-        <div class:list={['grid gap-6', upcomingEvents.length > 1 && 'md:grid-cols-2', upcomingEvents.length > 2 && 'lg:grid-cols-3']}>
-          {upcomingEvents.map(event => {
-            const isTBA = event.data.isTBA || event.data.title.toLowerCase().includes('tba');
-            const eventDate = isTBA ? null : new Date(event.data.date);
-            const dateOptions = { timeZone: 'Africa/Blantyre' };
-            const singleEvent = upcomingEvents.length === 1;
-            return (
-              <article class:list={['group overflow-hidden rounded border border-slate-200 bg-white', singleEvent && 'md:grid md:grid-cols-[1.15fr_1fr]']}>
-                <a href={`/events/${event.id}`} tabindex="-1" aria-hidden="true" class:list={['relative block overflow-hidden bg-slate-100', singleEvent ? 'aspect-[4/3] md:aspect-auto md:min-h-[22rem]' : 'aspect-video']}>
-                  {event.data.image ? <img src={event.data.image} alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" onerror="this.hidden = true" /> : <svg viewBox="0 0 240 160" fill="none" class="h-full w-full text-primary-800" aria-hidden="true"><rect x="65" y="36" width="110" height="100" rx="8" stroke="currentColor" stroke-width="3"/><path d="M65 65h110M90 24v26m60-26v26M87 87h17m14 0h17m14 0h6M87 109h17m14 0h17" stroke="currentColor" stroke-width="3"/></svg>}
-                  <div class="absolute left-5 top-5 flex min-h-20 min-w-20 flex-col items-center justify-center rounded border border-slate-200 bg-white px-3 py-2 text-primary-900 shadow-sm">
-                    {eventDate ? <><span class="text-sm font-semibold uppercase">{eventDate.toLocaleDateString('en-GB', { ...dateOptions, month: 'short' })}</span><span class="text-3xl font-semibold leading-tight">{eventDate.toLocaleDateString('en-GB', { ...dateOptions, day: '2-digit' })}</span></> : <span class="max-w-20 text-center text-sm font-semibold">Date to come</span>}
-                  </div>
-                </a>
-                <div class:list={['flex min-w-0 flex-col p-6', singleEvent && 'sm:p-8 lg:p-10']}>
-                  <p class="text-sm font-medium text-slate-600">{event.data.category || 'Community event'}</p>
-                  <h3 class:list={['mt-3 font-semibold leading-snug text-primary-900', singleEvent ? 'text-2xl lg:text-3xl' : 'text-xl']}><a href={`/events/${event.id}`} class="underline decoration-primary-900/30 underline-offset-4 hover:decoration-2">{event.data.title}</a></h3>
-                  <p class="mt-4 line-clamp-3 text-base leading-7 text-slate-700">{event.data.description}</p>
-                  <div class="mt-6 space-y-3 border-t border-slate-200 pt-5 text-sm leading-6 text-slate-700">
-                    <p class="flex items-start gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-primary-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>{eventDate ? <time datetime={eventDate.toISOString()}>{eventDate.toLocaleDateString('en-GB', { ...dateOptions, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</time> : <span>Date to be announced</span>}</p>
-                    {event.data.location && <p class="flex items-start gap-3"><svg class="mt-0.5 h-5 w-5 shrink-0 text-primary-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>{event.data.location}</span></p>}
-                  </div>
-                  <a href={`/events/${event.id}`} class="mt-6 inline-flex min-h-[44px] items-center justify-center gap-3 self-start rounded bg-primary-900 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-800">Event details<LinkArrow /><span class="sr-only"> for {event.data.title}</span></a>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </HomeSection>
-    )}
-
-    <HomeSection id="resources-heading" title="Latest resources" description="Guides, reports and reference documents." href="/resources" linkLabel="Browse all resources">
-      <div class="grid gap-x-12 sm:grid-cols-2">
-        {latestResources.map(resource => {
-          const resourceDate = new Date(resource.data.lastUpdated || resource.data.date);
-          const details = [resource.data.fileSize, resource.data.languages?.join(', ')].filter(Boolean);
-          return (
-            <article class="border-t border-slate-200 py-5">
-              <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-600">
-                <span>{resource.data.category}</span>
-                <time datetime={resourceDate.toISOString()}>{format(resourceDate, 'd MMMM yyyy')}</time>
-              </div>
-              <h3 class="mt-2 text-lg font-semibold leading-7">
-                <a href={`/resources/${resource.id}`} class="text-primary-800 underline decoration-primary-800/40 underline-offset-4 hover:text-primary-900 hover:decoration-2">{resource.data.title}</a>
-              </h3>
-              <p class="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{resource.data.description}</p>
-              {details.length > 0 && <p class="mt-2 text-sm leading-6 text-slate-600">{details.join(' · ')}</p>}
-            </article>
-          );
-        })}
-      </div>
-    </HomeSection>
-
-    <HomeSection id="support-heading" title="Help and support" description="Medical, legal and protection services in Dzaleka." href="/get-help-now" linkLabel="Get help now" tone="subtle">
-      <div class="grid gap-8 md:grid-cols-3 lg:gap-12">
-        <div class="border-t border-slate-300 pt-5">
-          <h3 class="text-lg font-semibold leading-7 text-slate-900">Medical care</h3>
-          <p class="mt-2 text-sm font-medium text-slate-900">Dzaleka Health Centre</p>
-          <p class="mt-2 text-sm leading-6 text-slate-600">Located within Dzaleka Refugee Camp, providing essential medical services and emergency care.</p>
-          <dl class="mt-3 space-y-1 text-sm leading-6 text-slate-600">
-            <div class="flex flex-wrap justify-between gap-x-3"><dt>Monday–Friday</dt><dd>7:30am to 4:30pm</dd></div>
-            <div class="flex flex-wrap justify-between gap-x-3"><dt>Saturday</dt><dd>7:30am to midday</dd></div>
-            <div class="flex flex-wrap justify-between gap-x-3"><dt>Sunday</dt><dd>Closed</dd></div>
-          </dl>
-        </div>
-        <div class="border-t border-slate-300 pt-5">
-          <h3 class="text-lg font-semibold leading-7 text-slate-900">Legal aid and advocacy</h3>
-          <p class="mt-2 text-sm font-medium text-slate-900">Inua Advocacy</p>
-          <p class="mt-2 text-sm leading-6 text-slate-600">Professional legal assistance and advocacy services for refugees.</p>
-          <ul class="mt-3 text-sm">
-            <li><a href="tel:+265886447277" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4 hover:text-primary-900">+265 886 44 72 77</a></li>
-            <li><a href="mailto:info@inuaadvocacy.org" class="inline-flex min-h-[44px] items-center break-all text-primary-800 underline underline-offset-4 hover:text-primary-900">info@inuaadvocacy.org</a></li>
-          </ul>
-        </div>
-        <div class="border-t border-slate-300 pt-5">
-          <h3 class="text-lg font-semibold leading-7 text-slate-900">Protection services</h3>
-          <p class="mt-2 text-sm font-medium text-slate-900">UNHCR and police</p>
-          <p class="mt-2 text-sm leading-6 text-slate-600">Security and protection services for camp residents.</p>
-          <p class="mt-3 text-sm"><a href="tel:+2651772155" class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4 hover:text-primary-900">UNHCR: +265 1 772 155</a></p>
-          <p class="mt-1 text-sm leading-6 text-slate-600">Dzaleka Dowa Police</p>
-        </div>
-      </div>
-      <div class="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
-        <p class="text-sm leading-6 text-slate-600">For urgent emergencies, contact the appropriate service directly or visit the nearest facility.</p>
-        <a href="/contact" class="inline-flex min-h-[44px] shrink-0 items-center gap-2 self-start text-sm font-medium text-primary-800 underline underline-offset-4 hover:text-primary-900">Contact support <LinkArrow /></a>
-      </div>
-    </HomeSection>
-
-    <HomeSection id="community-heading" title="From the community" description="People and organisations working in Dzaleka." href="/community-voice" linkLabel="Browse community stories">
-      <div class="grid gap-8 md:grid-cols-3">
-        {[
-          { name: 'Innocent Magambi', role: 'Founder, There is Hope', image: '/images/profiles/innocent-magambi.png', href: '/encyclopedia/innocent-magambi', description: 'Innocent founded There is Hope, which runs education, livelihoods, and community support programmes in Dzaleka and Dowa.' },
-          { name: 'Menes la Plume', role: 'Founder, Tumaini Festival', image: '/images/profiles/menes-la-plume.jpg', href: '/encyclopedia/menes-la-plume', description: 'Menes founded Tumaini Festival, bringing artists from Dzaleka, Malawi, and other countries onto the same programme.' },
-          { name: 'Remy Gakwaya', role: 'Founder, TakenoLAB & RELON', image: 'https://www.unhcr.org/africa/sites/afr/files/legacy-images/58c7ec274_3.jpg', href: '/skills-exchange/profile/remy-gakwaya', description: 'Remy founded TakenoLAB to teach computing and digital skills, and has supported refugee-led networks in Malawi.' },
-        ].map(({ name, role, image, href, description }) => (
-          <article>
-            <a href={href} class="group block">
-              <img src={image} alt="" loading="lazy" class="aspect-[4/3] w-full object-cover" />
-              <h3 class="mt-4 text-lg font-semibold leading-7 text-primary-800 underline decoration-primary-800/40 underline-offset-4 group-hover:text-primary-900 group-hover:decoration-2">{name}</h3>
-            </a>
-            <p class="mt-1 text-sm font-medium leading-6 text-slate-700">{role}</p>
-            <p class="mt-2 text-sm leading-6 text-slate-600">{description}</p>
-          </article>
+      <ul class="mt-2 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        {taskGuides.filter(guide => guide.slug !== 'list-a-service').map(guide => (
+          <li><a class="inline-flex min-h-[44px] items-center font-medium" href={`/guides/${guide.slug}`}>{guide.title}</a></li>
         ))}
-      </div>
-      <details class="mt-8 border-y border-slate-200">
-        <summary class="cursor-pointer py-4 text-sm font-medium text-primary-800 underline underline-offset-4 hover:text-primary-900">More community organisations</summary>
-        <div class="grid gap-6 pb-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { name: 'Mirash Films', description: 'A Dzaleka-based film team producing and screening work by refugee filmmakers.' },
-            { name: 'Salama Africa', description: 'A dance group performing work shaped by styles from Dzaleka and across the region.' },
-            { name: 'Amahoro Drummers', description: 'A drumming ensemble presenting traditional music at community and national events.' },
-            { name: 'Fountain of Hope', description: 'Community programmes connecting education, practical skills, and livelihoods.' },
-          ].map(({ name, description }) => (
-            <div>
-              <h3 class="text-lg font-semibold text-slate-900">{name}</h3>
-              <p class="mt-2 text-sm leading-6 text-slate-600">{description}</p>
-            </div>
-          ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap py-10" aria-labelledby="services-heading">
+    <h2 id="services-heading">Services and support</h2>
+    <ul class="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+      {serviceTopics.map(([href, title, description]) => <li class="border-t border-slate-200 py-4">
+        <h3><a href={href}>{title}</a></h3>
+        <p class="mt-1 leading-6 text-slate-700">{description}</p>
+      </li>)}
+    </ul>
+  </section>
+
+  <section class="bg-slate-50" aria-labelledby="notices-heading">
+    <div class="wrap grid gap-8 py-9 lg:grid-cols-[2fr_1fr] lg:gap-16">
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-x-4">
+          <h2 id="notices-heading">Community notices</h2>
+          <a href="/news" class="inline-flex min-h-[44px] items-center gap-2">All news <LinkArrow /></a>
         </div>
-      </details>
-    </HomeSection>
+        <ul class="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+          {announcements.map(item => <li class="grid items-baseline gap-x-5 gap-y-1 py-4 sm:grid-cols-[10rem_1fr]">
+            <time datetime={new Date(item.data.date).toISOString()} class="text-sm text-slate-600">{format(new Date(item.data.date), 'd MMMM yyyy')}</time>
+            <a class="font-semibold" href={`/news/${item.id}`}>{item.data.title}</a>
+          </li>)}
+        </ul>
+        {!announcements.length && <p class="mt-4">No announcements to show.</p>}
+      </div>
+      <nav aria-label="Contribute">
+        <h2 class="flex min-h-[44px] items-center">Contribute</h2>
+        <ul class="mt-2">
+          {[
+            ['/guides/list-a-service', 'List a community organisation'],
+            ['/services/update-request', 'Correct a service listing'],
+            ['/submit-voice', 'Share a community story'],
+            ['/contact', 'Report a website issue'],
+          ].map(([href, label]) => <li><a class="inline-flex min-h-[44px] items-center" href={href}>{label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+  </section>
 
-
-  </div>
+  <section class="wrap py-10" aria-labelledby="explore-heading">
+    <h2 id="explore-heading">Explore Dzaleka</h2>
+    <ul class="mt-5 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+      {publications.map(([href, title, description]) => <li class="border-t border-slate-200 py-4">
+        <h3><a href={href}>{title}</a></h3>
+        <p class="mt-1 leading-6 text-slate-700">{description}</p>
+      </li>)}
+    </ul>
+    <aside class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 border-t border-slate-300 pt-7" aria-label="Mobile app">
+      <img src="/images/app/icon.jpg" alt="" width="64" height="64" loading="lazy" class="rounded-xl border border-slate-200" />
+      <div class="min-w-0 flex-1">
+        <h2 class="text-xl">Dzaleka Online app</h2>
+        <p class="mt-1 leading-6 text-slate-700">Read news and save supported articles offline on iPhone and iPad.</p>
+      </div>
+      <a href="/app" class="inline-flex min-h-[44px] items-center gap-2 font-semibold">Get the app <LinkArrow /></a>
+    </aside>
+  </section>
 </MainLayout>
+
+<style>
+  .wrap { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
+  a { color: #075985; text-decoration: underline; text-underline-offset: .22em; }
+  a:hover { color: #0c4a6e; text-decoration-thickness: 2px; }
+  h3 { font-size: 1.125rem; line-height: 1.5; }
+</style>

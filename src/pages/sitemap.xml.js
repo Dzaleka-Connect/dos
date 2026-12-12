@@ -1,3 +1,4 @@
+import { taskGuides } from '../data/taskGuides';
 import { getContent } from '../lib/content';
 import { guideLanguages, guideVersion } from '../data/essentials';
 import { curatedGrantsPrograms } from '../data/grantsPrograms';
@@ -101,6 +102,7 @@ export async function GET() {
     }
   }
 
+  for (const guide of taskGuides) addUrl(`/guides/${guide.slug}`, guide.reviewed);
   for (const lang of guideLanguages) addUrl(`/essentials/${lang}`, guideVersion);
 
   for (const program of curatedGrantsPrograms) {

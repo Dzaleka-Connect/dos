@@ -21,7 +21,7 @@ Our services are organised across multiple categories, each addressing different
 
 Access essential health services and support programs:
 
-- **[Dzaleka Health Centre](/services/dzaleka-health-centre)** - A 24/7 primary healthcare facility serving both refugees and surrounding Malawian communities, providing comprehensive medical care, maternal health services, and health education
+- **[Dzaleka Health Centre](/services/dzaleka-health-centre)** - A health facility serving the camp and surrounding communities. Check current hours before visiting.
 - **[EFR Reflexology Community for Well-being](/services/efrlexology-community-for-well-being)** - Alternative wellness and therapeutic services
 - **[Psychological and Reflexology Reception Center](/services/psychological-and-reflexology-reception-center)** - Mental health support and counseling services
 - **[Dzaleka Blood Donors Services](/services/dzaleka-blood-donors-services)** - Blood donation and emergency medical support

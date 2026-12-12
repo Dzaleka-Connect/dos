@@ -36,6 +36,6 @@ distributions:
     href: "/docs/api-reference"
     format: Docs
     access: Docs
-collection: resources
+sourceCollection: resources
 sourceNote: Built from the published resources collection and exposed through the public resources endpoint.
 ---

@@ -35,6 +35,6 @@ distributions:
     href: "/docs/agent-access-guide"
     format: Docs
     access: Docs
-collection: docs
+sourceCollection: docs
 sourceNote: Built from the published docs collection and related technical reference pages.
 ---

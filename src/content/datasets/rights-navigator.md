@@ -35,6 +35,6 @@ distributions:
     href: "/get-help-now"
     format: HTML
     access: Page
-collection: rights
+sourceCollection: rights
 sourceNote: Built from the rights collection used by the site’s legal and guidance experience.
 ---

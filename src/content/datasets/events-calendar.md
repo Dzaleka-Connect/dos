@@ -35,6 +35,6 @@ distributions:
     href: "/api/search?q=event&collections=events"
     format: JSON
     access: API
-collection: events
+sourceCollection: events
 sourceNote: Built from the site’s published event listings and the matching public API endpoint.
 ---

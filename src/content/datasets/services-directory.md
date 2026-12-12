@@ -36,6 +36,6 @@ distributions:
     href: "/api-docs"
     format: Docs
     access: Docs
-collection: services
+sourceCollection: services
 sourceNote: Built from the published services collection exposed on the site and through the public API.
 ---

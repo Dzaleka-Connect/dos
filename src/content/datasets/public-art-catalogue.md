@@ -35,6 +35,6 @@ distributions:
     href: "/open-data-platform"
     format: HTML
     access: Page
-collection: artworks
+sourceCollection: artworks
 sourceNote: Built from the public artworks collection and the platform’s cultural archive pages.
 ---

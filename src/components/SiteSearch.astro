@@ -1,0 +1,65 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import CollectionHeader from './ui/CollectionHeader.astro';
+import Pagination from './ui/Pagination.astro';
+import TaskLinks from './ui/TaskLinks.astro';
+import { getSearchIndex } from '../lib/searchIndex';
+import { rankResults, type SearchItem } from '../utils/siteSearch';
+import { taskGuides } from '../data/taskGuides';
+
+const query = (Astro.url.searchParams.get('q') || '').trim().slice(0, 160);
+if (query) Astro.response.headers.set('Cache-Control', 'private, no-store');
+const title = 'Search Dzaleka Online Services';
+const description = 'Find services, community guides, jobs, places and publications.';
+let results: SearchItem[] = [];
+let failed = false;
+if (query) {
+  try {
+    results = rankResults(await getSearchIndex(), query);
+  } catch (error) {
+    console.error('Could not prepare search results', error);
+    Astro.response.status = 503;
+    failed = true;
+  }
+}
+const pageSize = 15;
+const pages = Math.max(1, Math.ceil(results.length / pageSize));
+const requested = Number(Astro.url.searchParams.get('page'));
+const page = Number.isSafeInteger(requested) ? Math.min(pages, Math.max(requested, 1)) : 1;
+const start = (page - 1) * pageSize;
+const items = results.slice(start, start + pageSize);
+---
+<MainLayout {title} {description} canonical="https://services.dzaleka.com/search" robots={query ? 'noindex, follow' : 'index, follow'}>
+  <CollectionHeader {title} {description} compact>
+    <form action="/search/results/" method="get" role="search" class="flex max-w-2xl">
+      <label for="search-input" class="sr-only">Search the site</label>
+      <input type="search" id="search-input" value={query} name="q" required maxlength="160" list="guide-suggestions"
+        placeholder="Search Dzaleka…" class="min-w-0 flex-1 rounded-l border-slate-500 px-4 py-3" />
+      <datalist id="guide-suggestions">{taskGuides.map(guide => <option value={guide.title} />)}</datalist>
+      <button class="min-h-[48px] rounded-r bg-primary-900 px-5 font-semibold text-white hover:bg-primary-800">Search</button>
+    </form>
+  </CollectionHeader>
+  <div class="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    {failed ? <p role="alert">Search is temporarily unavailable. Try again or use the links below.</p>
+      : query && <h2 class="text-primary-900 [overflow-wrap:anywhere]">{results.length || 'No'} {results.length === 1 ? 'result' : 'results'} for “{query}”</h2>}
+    {items.length > 0 ? <>
+      <p class="mt-2 text-sm text-slate-600">Showing {start + 1}–{start + items.length} of {results.length}</p>
+      <ol id="search-results" start={start + 1} class="mt-5 max-w-3xl divide-y divide-slate-200 border-y border-slate-200">
+        {items.map(item => <li class="py-5 [overflow-wrap:anywhere]">
+          <p class="text-sm text-slate-600">{item.type === 'Task' ? 'Quick link' : item.type}{item.type !== 'Task' && item.category && item.type !== item.category && ` · ${item.category}`}{item.unavailable && (item.type === 'Job' ? ' · Closed' : ' · Listed as inactive')}</p>
+          <h3 class="mt-1 text-xl"><a href={item.url} class="text-primary-800 underline underline-offset-4">{item.title}</a></h3>
+          {item.description && <p class="mt-2 line-clamp-3 leading-7 text-slate-700">{item.description}</p>}
+        </li>)}
+      </ol>
+      {pages > 1 && <div class="mt-8"><Pagination currentPage={page} totalPages={pages} baseUrl="/search/results/" searchParams={new URLSearchParams({ q: query })} /></div>}
+    </> : <>
+      {query && !failed && <p class="mt-2">Try fewer words or check the spelling.</p>}
+      <div class:list={[query && 'mt-8']}><TaskLinks /></div>
+      <nav aria-label="Search by topic" class="mt-6 flex flex-wrap gap-x-6">
+        {['Health', 'Education', 'Jobs', 'Events', 'Encyclopedia'].map(term => (
+          <a href={`/search/results/?q=${term}`} data-term={term} class="inline-flex min-h-[44px] items-center text-primary-800 underline underline-offset-4">{term}</a>
+        ))}
+      </nav>
+    </>}
+  </div>
+</MainLayout>

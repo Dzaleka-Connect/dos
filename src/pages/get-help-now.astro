@@ -5,7 +5,7 @@ const pageTitle = 'Get help now | Dzaleka Online Services';
 const description =
   'Urgent contacts and next steps for safety, protection, health, legal issues, and essential support in and around Dzaleka.';
 const canonical = 'https://services.dzaleka.com/get-help-now';
-const checkedDate = '18 April 2026';
+const checkedDate = '12 December 2026';
 
 const immediateSteps = [
   'If someone is in immediate danger, use the fastest safe option available: call a hotline, go to the nearest clinic, or go to the nearest protection or police point.',
@@ -16,16 +16,17 @@ const immediateSteps = [
 const hotlines = [
   {
     title: 'Police emergency',
-    value: '990 or 997',
+    value: '990',
+    alternate: '997',
     href: 'tel:990',
     detail: 'Malawi national police emergency lines. These numbers can sometimes be unreliable — if they do not connect, go directly to the nearest police post.',
-    availability: '24 hours',
+    availability: '',
   },
   {
     title: 'Gender-based violence, trafficking, or forced marriage',
     value: '5600',
     href: 'tel:5600',
-    detail: 'Tithandizane GBV crisis line. Free to call from Malawian mobile networks.',
+    detail: 'YONECO’s gender-based violence crisis line.',
     availability: '24 hours, Mon–Sat',
   },
   {
@@ -36,10 +37,10 @@ const hotlines = [
     availability: '24 hours, Mon–Sat',
   },
   {
-    title: 'Youth support and sexual health information',
+    title: 'Youth support',
     value: '393',
     href: 'tel:393',
-    detail: 'Confidential support for young people who need advice or referrals.',
+    detail: 'YONECO’s youth helpline for advice and support.',
     availability: '24 hours, Mon–Sat',
   },
 ];
@@ -47,23 +48,23 @@ const hotlines = [
 const officeContacts = [
   {
     title: 'UNHCR Malawi office',
-    value: '+265 177 2155',
+    value: '+265 1 772 155',
     href: 'tel:+2651772155',
-    detail: 'For protection, documentation, or status issues that need UNHCR follow-up.',
-    availability: 'Mon–Thu 7:30–17:00, Fri 7:30–13:30',
+    detail: 'General office enquiries. This is not an emergency line.',
+    availability: 'Monday to Thursday, 7.30am to 5pm. Friday, 7.30am to 1.30pm. Malawi time, excluding closures.',
   },
   {
-    title: 'UNHCR protection email',
-    value: 'mlwli@unhcr.org',
-    href: 'mailto:mlwli@unhcr.org',
-    detail: 'Useful when you need to send written details or documents.',
-    availability: 'Email',
+    title: 'UNHCR Malawi office details',
+    value: 'Check email and office closures',
+    href: 'https://www.unhcr.org/where-we-work/countries/malawi',
+    detail: 'Use the contact listed by UNHCR. Ask how to share sensitive information safely before sending documents.',
+    availability: '',
   },
   {
     title: 'UNHCR HELP portal',
     value: 'help.unhcr.org',
     href: 'https://help.unhcr.org/',
-    detail: 'Official UNHCR help site for refugees and asylum seekers. Select Malawi for country-specific guidance.',
+    detail: 'UNHCR information for refugees and asylum-seekers. For local contacts, use the Malawi office page.',
     availability: 'Online',
   },
 ];
@@ -110,6 +111,7 @@ const helpRoutes = [
     ],
   },
   {
+    id: 'basic-support',
     title: 'I need food, shelter, or basic support',
     description:
       'Use this if your need is urgent but not only legal or medical, and you need help reaching the right support route.',
@@ -133,16 +135,16 @@ const sourceLinks = [
   {
     label: 'YONECO (Youth Net and Counselling)',
     href: 'https://yoneco.org',
-    note: 'Hotline numbers 5600, 116, and 393 are listed site-wide. The former /information/ page has been removed.',
+    note: 'YONECO lists the child, youth and gender-based violence helplines and its working hours.',
   },
   {
     label: 'UNHCR Malawi office page',
-    href: 'https://www.unhcr.org/us/where-we-work/countries/malawi',
-    note: 'Checked 18 April 2026 for the Malawi office phone number, email, and working hours.',
+    href: 'https://www.unhcr.org/where-we-work/countries/malawi',
+    note: 'Office phone number, opening hours and holiday closures.',
   },
   {
     label: 'Malawi police emergency numbers',
-    href: 'https://www.gov.uk/foreign-travel-advice/malawi',
+    href: 'https://www.gov.uk/foreign-travel-advice/malawi/getting-help',
     note: 'Police numbers 990 and 997 confirmed via UK FCDO travel advice for Malawi.',
   },
   {
@@ -174,7 +176,7 @@ const schema = {
           Use this page when your problem cannot wait. It brings together the quickest routes for
           safety, protection, legal, health, and essential support.
         </p>
-        <p class="mt-5 text-sm text-slate-500">Contacts checked: {checkedDate}</p>
+        <p class="mt-5 text-sm text-slate-500">Published contact details checked on {checkedDate}.</p>
       </header>
 
       <div class="border-l-4 border-red-600 bg-red-50 px-5 py-5" role="alert">
@@ -195,6 +197,7 @@ const schema = {
               <h3 class="text-base font-bold text-slate-900">{hotline.title}</h3>
               <p class="mt-1 text-3xl font-bold tracking-tight text-slate-900">
                 <a href={hotline.href} class="underline underline-offset-4 hover:text-slate-600">{hotline.value}</a>
+                {hotline.alternate && <span> or <a href={`tel:${hotline.alternate}`} class="underline underline-offset-4">{hotline.alternate}</a></span>}
               </p>
               <p class="mt-2 text-[0.9375rem] leading-7 text-slate-700">{hotline.detail}</p>
               <p class="mt-1 text-sm text-slate-500">{hotline.availability}</p>
@@ -231,7 +234,7 @@ const schema = {
         <h2 class="text-2xl font-bold text-slate-900">Choose the right route</h2>
         <div class="mt-6 divide-y divide-slate-200 border-y border-slate-200">
           {helpRoutes.map((route) => (
-            <div class="py-6">
+            <div id={route.id} class="scroll-mt-48 py-6">
               <h3 class="text-lg font-bold text-slate-900">{route.title}</h3>
               <p class="mt-2 text-[0.9375rem] leading-7 text-slate-700">{route.description}</p>
               <p class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
@@ -247,8 +250,7 @@ const schema = {
       <section class="mt-12 border-t border-slate-200 pt-10">
         <h2 class="text-2xl font-bold text-slate-900">Not sure which page to use?</h2>
         <p class="mt-4 text-[0.9375rem] leading-[1.85] text-slate-700">
-          If your situation is urgent but you are not sure where it fits, start with support and
-          ask to be routed to the right team.
+          For non-urgent questions, use the Help Desk. Website forms cannot provide emergency assistance.
         </p>
         <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
           <a href="/help-desk" class="font-semibold text-slate-900 underline underline-offset-[3px] hover:text-slate-600">Open Help Desk</a>
@@ -259,7 +261,7 @@ const schema = {
       <section class="mb-16 mt-12 border-t border-slate-200 pt-10">
         <h2 class="text-2xl font-bold text-slate-900">Where these contacts came from</h2>
         <p class="mt-4 text-[0.9375rem] leading-[1.85] text-slate-700">
-          Checked on {checkedDate}. Hotline and office details on this page came from the sources below.
+          We checked the published numbers against these sources on {checkedDate}. We did not test the lines.
         </p>
         <ul class="mt-4 space-y-4 text-[0.9375rem] leading-7 text-slate-700">
           {sourceLinks.map((source) => (

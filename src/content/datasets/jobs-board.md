@@ -35,6 +35,6 @@ distributions:
     href: "/api/search?q=jobs&collections=jobs"
     format: JSON
     access: API
-collection: jobs
+sourceCollection: jobs
 sourceNote: Built from the public jobs collection maintained on the site.
 ---

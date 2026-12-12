@@ -1,6 +1,5 @@
 ---
-import { getContent } from '../../lib/content';
-import { getEntry } from '@dos/news';
+import { getContent, getServicePage } from '../../lib/content';
 import ServiceDirectory from '../../components/services/ServiceDirectory.astro';
 import ServiceDetail from '../../components/services/ServiceDetail.astro';
 import { getServiceDirectory } from '../../utils/serviceDirectory';
@@ -14,7 +13,7 @@ if (page !== null) {
   params.set('page', String(page));
   if (!Number.isSafeInteger(page) || page < 1 || page > getServiceDirectory(services, params).totalPages) return new Response('Not found', { status: 404 });
 }
-const result = page === null ? await getEntry('services', slug) : null;
+const result = page === null ? await getServicePage(slug) : null;
 if (page === null && !result?.entry) return new Response('Not found', { status: 404 });
 if (result?.isPreview) {
   Astro.response.headers.set('Cache-Control', 'private, no-store');

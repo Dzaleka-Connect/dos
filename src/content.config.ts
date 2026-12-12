@@ -256,7 +256,7 @@ const datasetPageSchema = z.object({
       access: z.enum(['API', 'Page', 'Docs', 'Download', 'External']),
     })
   ),
-  collection: z.enum([
+  sourceCollection: z.enum([
     'services',
     'resources',
     'events',

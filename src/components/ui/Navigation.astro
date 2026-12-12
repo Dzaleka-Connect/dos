@@ -6,11 +6,12 @@ const currentPath = Astro.url.pathname;
 const isActive = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
 const primaryLinks = [
   { href: '/services', label: 'Services' },
+  { href: '/guides', label: 'Step-by-step guides' },
   { href: '/jobs', label: 'Jobs' },
   { href: '/events', label: 'Events' },
-  { href: '/resources', label: 'Resources' },
+  { href: '/map', label: 'Map' },
   { href: '/encyclopedia', label: 'Encyclopedia' },
-  { href: '/culture', label: 'Culture' },
+  { href: '/rights-navigator', label: 'Rights and protection' },
 ];
 
 // Share the same destinations across desktop and mobile navigation.
@@ -20,7 +21,8 @@ const navigationGroups = [
     links: [
       { href: '/start-here', label: 'Start here' },
       { href: '/new-to-dzaleka', label: 'New to Dzaleka' },
-      { href: '/rights-navigator', label: 'Rights and protection' },
+      { href: '/skills-exchange', label: 'Skills exchange' },
+      { href: '/e-learning', label: 'Courses' },
       { href: '/dzaleka-wellbeing', label: 'Wellbeing' },
       { href: '/marketplace', label: 'Marketplace' },
       { href: '/grants-and-programs', label: 'Grants and programs' },
@@ -35,7 +37,8 @@ const navigationGroups = [
     links: [
       { href: '/explore', label: 'Keeping Place' },
       { href: 'https://visit.dzaleka.com/', label: 'Visit Dzaleka' },
-      { href: '/map', label: 'Interactive map' },
+      { href: '/culture', label: 'Culture' },
+      { href: '/app', label: 'Dzaleka Online app' },
       { href: '/site-register', label: 'Site register' },
       { href: '/public-art-catalogue', label: 'Public art' },
       { href: '/communities', label: 'Communities' },
@@ -44,8 +47,9 @@ const navigationGroups = [
     ],
   },
   {
-    title: 'About and open data',
+    title: 'Research and information',
     links: [
+      { href: '/resources', label: 'Reports and resources' },
       { href: '/about', label: 'About us' },
       { href: '/contact', label: 'Contact us' },
       { href: '/open-data-platform', label: 'Open data platform' },
@@ -74,7 +78,18 @@ const moreIsActive = navigationGroups.some(({ links }) => links.some(({ href }) 
       <a href="/search" class="inline-flex h-11 w-11 items-center justify-center rounded text-slate-600 hover:bg-slate-50 hover:text-slate-950" aria-label="Search the site">
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-6-6m2-5a7 7 0 1 1-14 0 7 7 0 0 1 14 0" /></svg>
       </a>
-      <a href="/get-help-now" aria-current={isActive('/get-help-now') ? 'page' : undefined} class="hidden min-h-[44px] items-center rounded border border-red-200 bg-red-50 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-100 lg:inline-flex">Get help now</a>
+      <a href="/get-help-now" aria-current={isActive('/get-help-now') ? 'page' : undefined} class="inline-flex min-h-[44px] items-center rounded px-1 text-sm font-semibold text-red-800 underline underline-offset-4 hover:bg-red-50 sm:px-3"><span class="sm:hidden">Help</span><span class="hidden sm:inline">Get help now</span></a>
+      <noscript>
+        <style is:inline>#menu-button, [data-more-navigation], [data-whats-new-trigger] { display: none !important; }</style>
+        <details class="group">
+          <summary class="cursor-pointer py-3 text-sm font-semibold text-primary-900">Menu</summary>
+          <div class="absolute inset-x-0 top-full z-50 max-h-[65vh] overflow-auto border-y border-slate-300 bg-white px-4">
+          {[...primaryLinks, ...navigationGroups.flatMap(group => group.links)].map(link => (
+            <a class="flex min-h-[44px] items-center text-sm text-primary-800 underline underline-offset-4" href={link.href}>{link.label}</a>
+          ))}
+          </div>
+        </details>
+      </noscript>
       <button id="menu-button" type="button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open main menu"
         class="inline-flex h-11 items-center gap-2 rounded px-2 text-sm font-medium text-slate-700 hover:bg-slate-50 lg:hidden">
         <span class="sr-only" data-menu-label>Open main menu</span>
