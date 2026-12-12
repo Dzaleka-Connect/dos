@@ -15,12 +15,13 @@ export interface BreadcrumbItem {
 export interface Props {
   items: BreadcrumbItem[];
   light?: boolean;
+  spaced?: boolean;
 }
 
-const { items, light = false } = Astro.props;
+const { items, light = false, spaced = true } = Astro.props;
 ---
 
-<nav aria-label="Breadcrumb" class="mb-5 -mx-1 px-1">
+<nav aria-label="Breadcrumb" class:list={["-mx-1 px-1", spaced && "mb-5"]}>
   <ol class="flex flex-wrap items-center gap-y-1 text-sm">
     {items.map((item, index) => (
       <li class="flex min-w-0 items-center">
@@ -33,14 +34,14 @@ const { items, light = false } = Astro.props;
           <a
             href={item.href}
             class:list={[
-              "inline-flex min-h-[32px] items-center underline underline-offset-4",
+              "inline-flex min-h-11 sm:min-h-10 items-center underline underline-offset-4",
               light ? "text-white/90 hover:text-white" : "text-gray-600 hover:text-primary-600"
             ]}
           >
             {item.label}
           </a>
         ) : (
-          <span class:list={["font-medium break-words", light ? "text-white" : "text-gray-900"]} aria-current="page">
+          <span class:list={["min-w-0 font-medium [overflow-wrap:anywhere]", light ? "text-white" : "text-gray-900"]} aria-current="page">
             {item.label}
           </span>
         )}

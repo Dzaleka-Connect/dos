@@ -12,8 +12,6 @@ featured: false
 status: "reviewed"
 datePublished: 2026-07-13
 lastReviewed: 2026-07-13
-sameAs:
-  - "https://www.nypl.org/research/research-catalog/browse/subjects/Genocide%20--%20Rwanda."
 book:
   authors: ["Joseph Ndereyimana"]
   contributors:

@@ -16,7 +16,6 @@ datePublished: 2026-07-13
 lastReviewed: 2026-07-13
 officialWebsite: "https://www.jmkoffi.com/new-about/"
 sameAs:
-  - "https://www.jmkoffi.com/new-about/"
   - "https://books.apple.com/ca/book/refuge-e-the-journey-much-desired/id1375960553"
 book:
   authors: ["John Michael Koffi"]

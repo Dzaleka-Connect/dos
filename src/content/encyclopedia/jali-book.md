@@ -16,7 +16,6 @@ lastReviewed: 2026-07-13
 officialWebsite: "https://www.penguin.com.au/books/jali-9781761047534"
 sameAs:
   - "https://www.penguin.com.au/books/jali-9781761047534"
-  - "https://www.abc.net.au/radio/programs/conversations/oliver-twist-rwanda-refugee-camp-malawi-ipswich-comedy-writing/102605556"
 book:
   authors: ["Oliver Twist"]
   genres: ["Memoir", "Biography", "Refugee writing"]

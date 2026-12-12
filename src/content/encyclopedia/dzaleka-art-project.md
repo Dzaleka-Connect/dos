@@ -21,7 +21,7 @@ facts:
     value: "After the November 2021 Tumaini Festival"
   - label: "Form"
     value: "Documentation website and collaborative project"
-relatedEntries: ["tumaini-festival", "tumaini-letu", "menes-la-plume", "salama-africa", "refugee-led-organisations"]
+relatedEntries: ["lisa-gilman", "tumaini-festival", "tumaini-letu", "menes-la-plume", "salama-africa", "refugee-led-organisations"]
 sources:
   - title: "Dzaleka Art Project: Arts in a Refugee Camp in Malawi"
     publisher: "George Mason University"
@@ -38,7 +38,7 @@ The Dzaleka Art Project is a documentation project by and about the artists who 
 
 ## History
 
-Lisa Gilman, a professor of folklore and English at [George Mason University](https://iir.gmu.edu/articles/20051), had done research in Malawi since the 1990s but knew little about Dzaleka until she attended the [Tumaini Festival](/encyclopedia/tumaini-festival) in November 2021. The project grew out of that visit. Her account of the work, "A Community-Based Documentation Project in a Malawian Refugee Camp," was published in the [Journal of Folklore and Education](https://jfepublications.org/article/the-dzaleka-art-project/).
+[Lisa Gilman](/encyclopedia/lisa-gilman), a professor of folklore and English at [George Mason University](https://iir.gmu.edu/articles/20051), had done research in Malawi since the 1990s but knew little about Dzaleka until she attended the [Tumaini Festival](/encyclopedia/tumaini-festival) in November 2021. The project grew out of that visit. Her account of the work, "A Community-Based Documentation Project in a Malawian Refugee Camp," was published in the [Journal of Folklore and Education](https://jfepublications.org/article/the-dzaleka-art-project/).
 
 ## Purpose
 

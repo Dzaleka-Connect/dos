@@ -2,16 +2,17 @@
 import Breadcrumb from './Breadcrumb.astro';
 interface Props {
   title: string;
+  compact?: boolean;
   description: string;
   breadcrumbs?: { label: string; href?: string }[];
   action?: { label: string; href: string };
 }
-const { title, description, breadcrumbs = [{ label: 'Home', href: '/' }, { label: title }], action } = Astro.props;
+const { compact = false, title, description, breadcrumbs = [{ label: 'Home', href: '/' }, { label: title }], action } = Astro.props;
 ---
 <header class="collection-header border-b border-slate-200 bg-white">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-    <Breadcrumb items={breadcrumbs} />
-    <div class="mt-5 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
+  <div class:list={['mx-auto px-4 pb-6 pt-2 sm:px-6 sm:pb-8 lg:px-8', compact ? 'max-w-5xl' : 'max-w-7xl']}>
+    <Breadcrumb spaced={false} items={breadcrumbs} />
+    <div class="mt-3 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-end">
       <div class="max-w-3xl min-w-0">
         <h1 class="text-primary-900">{title}</h1>
         {description && <p class="mt-3 text-base leading-7 text-slate-700">{description}</p>}

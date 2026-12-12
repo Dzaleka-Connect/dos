@@ -1,4 +1,5 @@
 ---
+import ListingStats from '../../../components/ui/ListingStats.astro';
 import MainLayout from '../../../layouts/MainLayout.astro';
 import Breadcrumb from '../../../components/ui/Breadcrumb.astro';
 import { getCollection } from 'astro:content';
@@ -43,9 +44,8 @@ const categoryStats = [
 
 <MainLayout title={pageTitle} description={pageDescription}>
   <section class="border-b border-slate-200 bg-white">
-    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div class="mb-8">
-        <Breadcrumb
+    <div class="mx-auto max-w-7xl px-4 pt-2 pb-8 sm:px-6 lg:px-8">
+      <Breadcrumb spaced={false}
           items={[
             { label: 'Home', href: '/' },
             { label: 'Skills Exchange', href: '/skills-exchange' },
@@ -53,24 +53,15 @@ const categoryStats = [
             { label: category }
           ]}
         />
-      </div>
 
       <div class="max-w-4xl">
-        <p class="text-sm font-semibold uppercase tracking-[0.12em] text-slate-500">Category view</p>
-        <h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">{category} matches</h1>
-        <p class="mt-4 text-lg leading-8 text-slate-600">
+        <h1 class="mt-3 text-primary-900">{category} matches</h1>
+        <p class="mt-3 max-w-3xl text-base leading-7 text-slate-700">
           Compare people offering support in {category} with people who have active requests in the same area.
         </p>
       </div>
 
-      <div class="mt-8 grid gap-4 sm:grid-cols-3">
-        {categoryStats.map((stat) => (
-          <div class="rounded border border-slate-200 bg-slate-50 px-5 py-4">
-            <div class="text-sm text-slate-500">{stat.label}</div>
-            <div class="mt-1 text-2xl font-semibold text-slate-900">{stat.value}</div>
-          </div>
-        ))}
-      </div>
+      <ListingStats items={categoryStats} />
     </div>
   </section>
 
@@ -86,7 +77,7 @@ const categoryStats = [
         <button
           id="match-all-btn"
           data-category={category}
-          class="min-h-[44px] inline-flex items-center rounded bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
+          class="min-h-[44px] inline-flex items-center rounded bg-primary-900 px-4 py-2 text-sm font-medium text-white hover:bg-primary-800"
         >
           Match all in {category}
         </button>
@@ -227,7 +218,7 @@ const categoryStats = [
           bgColor = 'bg-slate-700';
       }
 
-      notification.className = `${bgColor} text-white px-4 py-3 rounded shadow-lg max-w-md transform transition-all duration-300 ease-in-out translate-x-0 mb-2`;
+      notification.className = `${bgColor} text-white px-4 py-3 rounded shadow-lg max-w-md transform transition-colors ease-in-out translate-x-0 mb-2`;
       notification.innerHTML = `
         <div class="flex items-center">
           <div class="flex-1"><p class="text-sm font-medium">${message}</p></div>

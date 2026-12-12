@@ -15,8 +15,6 @@ status: "developing"
 datePublished: 2026-07-13
 lastReviewed: 2026-07-13
 officialWebsite: "https://www.sandrazaca.com/"
-sameAs:
-  - "https://www.sandrazaca.com/"
 book:
   authors: ["Sandra B. Zaca"]
   genres: ["Memoir", "Biography", "Refugee writing"]

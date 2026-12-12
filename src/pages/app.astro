@@ -1,0 +1,115 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+
+const store = 'https://apps.apple.com/au/app/dzaleka-online/id6769817555';
+const canonical = 'https://services.dzaleka.com/app';
+const description = 'Follow news from Dzaleka Refugee Camp in Malawi, watch local stories and find jobs, events and services on iPhone and iPad.';
+const previews = [
+  { id: 'home', label: 'News', alt: 'Home with the daily briefing and topics', copy: 'Follow topics in For You. Save stories or download supported articles to read offline.' },
+  { id: 'watch', label: 'Watch', alt: 'Watch with a featured video and recently viewed stories', copy: 'Watch short videos and interviews from Dzaleka. Pick up where you left off in Continue Watching.' },
+  { id: 'community', label: 'Services', alt: 'Community directory with service descriptions and search', copy: 'Search the directory for local services, browse job openings and check upcoming events. Save listings to come back to later.' },
+  { id: 'encyclopedia', label: 'Encyclopedia', alt: 'Dzaleka Refugee Camp entry in the encyclopedia', copy: 'Explore the history of Dzaleka, meet people behind local projects and follow related entries.' },
+];
+const icon = 'https://services.dzaleka.com/images/app/icon.jpg';
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'MobileApplication',
+  name: 'Dzaleka Online',
+  url: canonical, description, image: icon,
+  downloadUrl: store,
+  operatingSystem: ['iOS 26.2 or later', 'iPadOS 26.2 or later'],
+  applicationCategory: 'NewsApplication',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'AUD', url: store },
+};
+---
+<MainLayout title="Dzaleka Online for iPhone and iPad" {description} {canonical} {schema} image={icon} showFeedback={false}>
+  <meta slot="head" name="apple-itunes-app" content="app-id=6769817555" />
+  <section class="bg-[#f6f3ec] overflow-hidden">
+    <div class="mx-auto grid max-w-6xl items-center px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-8 lg:px-8">
+      <div class="pt-10 text-center lg:py-20 lg:text-left">
+        <img src="/images/app/icon.jpg" alt="" width="80" height="80" class="mx-auto rounded-[22%] shadow-sm lg:mx-0" />
+        <h1 class="mt-6 text-primary-900">Dzaleka Online</h1>
+        <p class="mx-auto mt-4 max-w-md text-lg leading-8 text-slate-700 lg:mx-0">Read the daily briefing from Dzaleka Refugee Camp, watch stories from the community and find local jobs, services and events.</p>
+        <a href={store} class="mt-7 inline-flex rounded-lg">
+          <img src="/images/download-on-app-store.svg" alt="Download Dzaleka Online on the App Store" class="h-12 w-auto" />
+        </a>
+        <p class="mt-2 text-sm text-slate-600">Free for iPhone and iPad</p>
+      </div>
+      <div class="stage" aria-label="App screenshots" role="group">
+        {previews.map((screen, i) => (
+          <div class="phone" data-screen={screen.id} hidden={i !== 0 && i !== 1} data-lead={i === 0 ? '' : undefined}>
+            <img src={`/images/app/${screen.id}.jpg`} width="637" height="1386" alt={screen.alt} loading={i < 2 ? 'eager' : 'lazy'} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+  <section class="mx-auto max-w-3xl px-4 pt-6 pb-14 sm:px-6" aria-label="Explore the app">
+    <div hidden id="preview-controls">
+      <div class="flex flex-wrap justify-center gap-x-4 sm:gap-x-8" role="group" aria-label="Choose a screen">
+        {previews.map((screen, i) => (
+          <button type="button" data-preview={screen.id} aria-pressed={i === 0} class="min-h-[44px] border-b-2 border-transparent text-sm font-semibold text-slate-600 hover:text-primary-900 aria-pressed:border-primary-800 aria-pressed:text-primary-900">{screen.label}</button>
+        ))}
+      </div>
+    </div>
+    <div class="mx-auto mt-4 max-w-xl text-center leading-7 text-slate-700" aria-live="polite">
+      {previews.map(screen => <p data-screen-copy={screen.id}>{screen.copy}</p>)}
+    </div>
+    <div class="mt-10 border-t border-slate-200 pt-8">
+      <h2 class="text-primary-900">Using the app</h2>
+      <dl class="mt-5 space-y-6 text-slate-700">
+        <div>
+          <dt>Which devices can I use?</dt>
+          <dd>You'll need iOS 26.2 or later on iPhone or iPadOS 26.2 or later on iPad. The app supports VoiceOver, Dynamic Type and Reduce Motion.</dd>
+        </div>
+        <div>
+          <dt>Can I choose which alerts I get?</dt>
+          <dd>Choose notifications for breaking news, jobs, events or topics you follow. Find recent alerts in the app’s inbox.</dd>
+        </div>
+        <div>
+          <dt>Where can I report a problem?</dt>
+          <dd>Report an issue or suggest a correction in the app. You can also <a href="/contact">contact Dzaleka Online Services</a>.</dd>
+        </div>
+      </dl>
+      <nav class="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm" aria-label="App information">
+        <a href={store}>View on the App Store</a>
+        <a href="/privacy">Privacy policy</a>
+        <a href="/terms">Terms and conditions</a>
+      </nav>
+    </div>
+  </section>
+</MainLayout>
+<script>
+  const controls = document.getElementById('preview-controls');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-preview]');
+  function selectScreen(id: string) {
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.preview === id));
+    for (const text of document.querySelectorAll<HTMLElement>('[data-screen-copy]')) text.hidden = text.dataset.screenCopy !== id;
+    for (const phone of document.querySelectorAll<HTMLElement>('[data-screen]')) {
+      const lead = phone.dataset.screen === id;
+      phone.toggleAttribute('data-lead', lead);
+      phone.hidden = !lead && phone.dataset.screen !== (id === 'watch' ? 'home' : 'watch');
+    }
+  }
+  if (controls) {
+    selectScreen('home');
+    buttons.forEach(button => button.addEventListener('click', () => selectScreen(button.dataset.preview!)));
+    controls.hidden = false;
+  }
+</script>
+<style>
+  h1 { font-size: clamp(2.4rem, 5vw, 4rem); line-height: 1.05; letter-spacing: -.045em; }
+  .stage { position: relative; width: min(100%, 36rem); aspect-ratio: 1.08; margin: 0 auto; align-self: end; }
+  /* Apple's screenshots include the phone frame. Crop the marketing headline above it. */
+  .phone { position: absolute; width: 47%; right: 0; top: 21%; overflow: hidden; border-radius: 17% 17% 0 0 / 9% 9% 0 0; box-shadow: 0 12px 28px #30271924; }
+  .phone[data-lead] { left: 0; width: 51%; top: 11%; z-index: 1; }
+  .phone img { width: 120%; max-width: none; margin: -57.5% 0 0 -10%; }
+  dt { font-weight: 600; color: #0f172a; }
+  dd { margin-top: .35rem; line-height: 1.75; }
+  dd a, nav a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 540px) {
+    .stage { aspect-ratio: .94; max-width: 21rem; }
+    .phone:not([data-lead]) { display: none; }
+    .phone[data-lead] { width: 78%; left: 11%; top: 10%; }
+  }
+</style>

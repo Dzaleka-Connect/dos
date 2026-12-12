@@ -1,4 +1,5 @@
 ---
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
 import { photographerSlug } from '../../utils/photographerSlug';
 import MainLayout from '../../layouts/MainLayout.astro';
 import { getCollection } from 'astro:content';
@@ -117,30 +118,25 @@ const title = "Photographers | Dzaleka Online Services";
 ---
 
 <MainLayout title={title}>
-  <div class="min-h-screen bg-gray-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <!-- Header with enhanced styling -->
-      <div class="mb-12 text-center">
-        <h1 class="text-5xl font-bold text-gray-900 mb-4">
-          Our photographers
-        </h1>
-        <p class="text-xl text-gray-600 max-w-2xl mx-auto leading-relaxed">
-          Meet the talented photographers who have captured the stories of Dzaleka Refugee Camp
-        </p>
-      </div>
-
+  <CollectionHeader
+    title="Photographers"
+    description="Meet the photographers who document life in Dzaleka Refugee Camp."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Photo archive', href: '/photos' }, { label: 'Photographers' }]}
+  />
+  <div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Search and Filter Section with modern design -->
-      <div class="mb-12">
-        <div class="bg-white rounded p-6 transition-all duration-300 border border-gray-100">
+      <div class="mb-8">
+        <div class="bg-white rounded p-6 transition-colors border border-slate-200">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Search with enhanced styling -->
             <div>
-              <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search Photographers</label>
+              <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search photographers</label>
               <div class="relative">
                 <input
                   type="text"
                   id="search"
-                  class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                  class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                   placeholder="Search by name, bio, or tags..."
                 />
                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -259,7 +255,7 @@ const title = "Photographers | Dzaleka Online Services";
       </div>
 
       <!-- Pagination Controls -->
-      <div class="flex justify-center items-center gap-2 mb-12">
+      <div class="flex justify-center items-center gap-2 mb-8">
         <button
           id="prevPage"
           class="min-h-[44px] px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
@@ -284,7 +280,7 @@ const title = "Photographers | Dzaleka Online Services";
 
       <!-- No Results Message with enhanced styling -->
       <div id="noResults" class="hidden text-center py-16">
-        <div class="bg-white rounded p-5 sm:p-8 border border-gray-100 max-w-lg mx-auto">
+        <div class="bg-white rounded p-5 sm:p-8 border border-slate-200 max-w-lg mx-auto">
           <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -296,12 +292,12 @@ const title = "Photographers | Dzaleka Online Services";
       </div>
 
       <!-- Archive Stats Section -->
-      <div class="mt-16 bg-gray-50 rounded p-5 sm:p-8 border border-gray-100">
+      <div class="mt-16 bg-gray-50 rounded p-5 sm:p-8 border border-slate-200">
         <h2 class="text-2xl font-semibold text-gray-900 mb-6 text-center">Archive overview</h2>
 
         <!-- Basic Stats with improved layout -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-8">
-          <div class="bg-white rounded p-4 transition-all duration-300 border border-gray-100">
+          <div class="bg-white rounded p-4 transition-colors border border-slate-200">
             <div class="flex items-center justify-between mb-2">
               <div class="text-2xl font-bold text-primary-600">{totalPhotographers}</div>
               <div class="p-2 bg-primary-50 rounded">
@@ -312,7 +308,7 @@ const title = "Photographers | Dzaleka Online Services";
             </div>
             <div class="text-sm font-medium text-gray-600">Total Photographers</div>
           </div>
-          <div class="bg-white rounded p-4 transition-all duration-300 border border-gray-100">
+          <div class="bg-white rounded p-4 transition-colors border border-slate-200">
             <div class="flex items-center justify-between mb-2">
               <div class="text-2xl font-bold text-primary-600">{totalPhotos}</div>
               <div class="p-2 bg-primary-50 rounded">
@@ -323,7 +319,7 @@ const title = "Photographers | Dzaleka Online Services";
             </div>
             <div class="text-sm font-medium text-gray-600">Total Photos</div>
           </div>
-          <div class="bg-white rounded p-4 transition-all duration-300 border border-gray-100">
+          <div class="bg-white rounded p-4 transition-colors border border-slate-200">
             <div class="flex items-center justify-between mb-2">
               <div class="text-2xl font-bold text-primary-600">{yearsOfCoverage}</div>
               <div class="p-2 bg-primary-50 rounded">
@@ -334,7 +330,7 @@ const title = "Photographers | Dzaleka Online Services";
             </div>
             <div class="text-sm font-medium text-gray-600">Years of Coverage</div>
           </div>
-          <div class="bg-white rounded p-4 transition-all duration-300 border border-gray-100">
+          <div class="bg-white rounded p-4 transition-colors border border-slate-200">
             <div class="flex items-center justify-between mb-2">
               <div class="text-2xl font-bold text-primary-600">{totalLocations}</div>
               <div class="p-2 bg-primary-50 rounded">
@@ -351,7 +347,7 @@ const title = "Photographers | Dzaleka Online Services";
         <!-- Detailed Stats with modern cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
           <!-- Most Active Photographers -->
-          <div class="bg-white rounded p-6 transition-all duration-300 border border-gray-100">
+          <div class="bg-white rounded p-6 transition-colors border border-slate-200">
             <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -369,7 +365,7 @@ const title = "Photographers | Dzaleka Online Services";
           </div>
 
           <!-- Most Common Tags -->
-          <div class="bg-white rounded p-6 transition-all duration-300 border border-gray-100">
+          <div class="bg-white rounded p-6 transition-colors border border-slate-200">
             <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />

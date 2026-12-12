@@ -46,12 +46,40 @@ const MAP_POINTS: MapPoint[] = (rawOsmPoints as MapPoint[]).map((pt) => {
   return { ...pt, encyclopediaUrl };
 });
 
+const categories = [
+  { id: 'all', label: `All places (${MAP_POINTS.length})` },
+  { id: 'health', label: 'Healthcare' },
+  { id: 'education', label: 'Education' },
+  { id: 'market', label: 'Commerce' },
+  { id: 'service', label: 'Services' },
+  { id: 'culture', label: 'Culture' },
+];
+
 const DEFAULT_ORIGINS = [
   { name: 'Lilongwe City Center', lat: -13.9626, lng: 33.7741 },
   { name: 'Dowa Boma Center', lat: -13.6542, lng: 33.9378 },
   { name: 'Dzaleka Main South Gate', lat: -13.6637, lng: 33.8689 },
   { name: 'Dzaleka Central Market', lat: -13.6592, lng: 33.8704 },
 ];
+
+// Keep the selected pin in the visible area beside or above the place panel.
+function focusPlace(map: LeafletMap, place: MapPoint, animate: boolean) {
+  const size = map.getSize();
+  const zoom = 18;
+  const centre = map.project([place.lat, place.lng], zoom);
+  if (window.matchMedia('(min-width: 768px)').matches) {
+    centre.x -= 175;
+  } else {
+    const panelTop = size.y * 0.45 - 48;
+    centre.y += size.y / 2 - (120 + panelTop) / 2;
+  }
+  const target = map.unproject(centre, zoom);
+  if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    map.flyTo(target, zoom, { duration: 0.55 });
+  } else {
+    map.setView(target, zoom, { animate: false });
+  }
+}
 
 export function DzalekaInteractiveMap() {
   const mapRef = useRef<LeafletMap | null>(null);
@@ -79,6 +107,14 @@ export function DzalekaInteractiveMap() {
   const [locatingUser, setLocatingUser] = useState<boolean>(false);
 
   const appRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const directoryButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (sidebarOpen && !directionsMode && selectedPoint) {
+      panelRef.current?.focus({ preventScroll: true });
+    }
+  }, [sidebarOpen, directionsMode, selectedPoint]);
   const [ready, setReady] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [mapError, setMapError] = useState(false);
@@ -165,27 +201,11 @@ export function DzalekaInteractiveMap() {
             iconAnchor: [16, 16],
           });
 
+        let labelsVisible = map.getZoom() >= LABEL_ZOOM_THRESHOLD;
         MAP_POINTS.forEach((pt) => {
-          const customIcon = buildIcon(pt, map.getZoom() >= LABEL_ZOOM_THRESHOLD);
-
-          const popupHtml = `
-            <div style="font-family: system-ui, -apple-system, sans-serif; padding: 4px; max-width: 250px;">
-              <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #0284c7; margin-bottom: 3px;">
-                ${pt.categoryLabel} ${pt.zone ? `• ${pt.zone}` : ''}
-              </div>
-              <h4 style="margin: 0 0 6px 0; font-size: 14px; font-weight: 700; color: #0f172a; line-height: 1.3;">${pt.name}</h4>
-              <p style="margin: 0 0 8px 0; font-size: 11px; color: #475569; line-height: 1.4;">${pt.description}</p>
-              ${pt.operator ? `<div style="font-size: 10px; color: #64748b; margin-bottom: 6px;"><strong>Operator:</strong> ${pt.operator}</div>` : ''}
-              ${/^\d+$/.test(String(pt.osmId)) ? `<div style="font-size: 10px; font-family: monospace; color: #94a3b8; margin-bottom: 8px;">OSM ${pt.osmType.toUpperCase()} #${pt.osmId}</div>` : `<div style="font-size: 10px; color: #94a3b8; margin-bottom: 8px;">Dzaleka Heritage Site Register</div>`}
-              <div style="display: flex; gap: 8px; flex-wrap: wrap; font-size: 11px; border-top: 1px solid #f1f5f9; padding-top: 6px;">
-                ${/^\d+$/.test(String(pt.osmId)) ? `<a href="https://www.openstreetmap.org/${pt.osmType}/${pt.osmId}" rel="noopener" style="font-weight: 600; color: #0284c7; text-decoration: none;">OpenStreetMap &rarr;</a>` : ''}
-                ${pt.encyclopediaUrl ? `<a href="${pt.encyclopediaUrl}" style="font-weight: 600; color: #0f172a; text-decoration: none;">Encyclopedia &rarr;</a>` : ''}
-              </div>
-            </div>
-          `;
+          const customIcon = buildIcon(pt, labelsVisible);
 
           const marker = L.marker([pt.lat, pt.lng], { icon: customIcon, title: pt.name, alt: pt.name, keyboard: true })
-            .bindPopup(popupHtml)
             .addTo(map);
 
           marker.on('click', () => selectAndFly(pt));
@@ -201,11 +221,10 @@ export function DzalekaInteractiveMap() {
           const placeId = params.get('place');
           const shared = placeId ? MAP_POINTS.find((p) => p.id === placeId) : undefined;
           if (shared) {
-            map.setView([shared.lat, shared.lng], 18);
+            focusPlace(map, shared, false);
             setSelectedPoint(shared);
             setDestinationPoint(shared);
             setSidebarOpen(true);
-            markersMap.get(shared.id)?.openPopup();
           } else {
             const lat = parseFloat(params.get('lat') || '');
             const lng = parseFloat(params.get('lng') || '');
@@ -217,16 +236,17 @@ export function DzalekaInteractiveMap() {
           // Malformed query string: fall back to the default camp view.
         }
 
-        // Swap pin-only and labelled icons when crossing the zoom threshold.
-        let labelsVisible = map.getZoom() >= LABEL_ZOOM_THRESHOLD;
-        map.on('zoomend', () => {
+        // A shared place can change zoom after the initial markers were built.
+        const updateLabels = () => {
           const shouldShow = map.getZoom() >= LABEL_ZOOM_THRESHOLD;
           if (shouldShow === labelsVisible) return;
           labelsVisible = shouldShow;
           MAP_POINTS.forEach((pt) => {
             markersMap.get(pt.id)?.setIcon(buildIcon(pt, shouldShow));
           });
-        });
+        };
+        updateLabels();
+        map.on('zoomend', updateLabels);
       } catch (err) {
         if (isMounted) setMapError(true);
       }
@@ -308,6 +328,33 @@ export function DzalekaInteractiveMap() {
     }
   };
 
+  const chooseCategory = (category: string) => {
+    setActiveCategory(category);
+    setDirectionsMode(false);
+    setSearchFocused(false);
+    setSelectedPoint(null);
+    const map = mapRef.current;
+    const matches = filterMapPoints(MAP_POINTS, searchQuery, category);
+    if (!map || !matches.length) return;
+
+    const size = map.getSize();
+    const desktop = window.matchMedia('(min-width: 768px)').matches;
+    const left = sidebarOpen && desktop ? 408 : 24;
+    const bottom = sidebarOpen && !desktop ? Math.min(size.y * 0.55 + 60, size.y - 180) : 104;
+    const visible = matches.some(({ lat, lng }) => {
+      const point = map.latLngToContainerPoint([lat, lng]);
+      return point.x > left && point.x < size.x - 64 && point.y > 138 && point.y < size.y - bottom;
+    });
+    if (!visible) {
+      map.fitBounds(matches.map(({ lat, lng }) => [lat, lng] as [number, number]), {
+        paddingTopLeft: [left, 138],
+        paddingBottomRight: [64, bottom],
+        maxZoom: 17,
+        animate: false,
+      });
+    }
+  };
+
   const filteredPoints = filterMapPoints(MAP_POINTS, searchQuery, activeCategory);
   const filteredIds = filteredPoints.map((point) => point.id).join('|');
   useEffect(() => {
@@ -323,22 +370,13 @@ export function DzalekaInteractiveMap() {
     : filteredPoints.slice(0, 8);
 
   const selectAndFly = (pt: MapPoint) => {
+    setDirectionsMode(false);
     setSelectedPoint(pt);
     setDestinationPoint(pt);
     setSearchFocused(false);
     window.history.replaceState(null, '', shareUrlFor(pt));
     setSidebarOpen(true);
-    if (mapRef.current) {
-      mapRef.current.flyTo([pt.lat, pt.lng], 18, { duration: 1.2 });
-      const marker = markersRef.current.get(pt.id);
-      if (marker) {
-        try {
-          marker.openPopup();
-        } catch (e) {
-          // Safe popup open
-        }
-      }
-    }
+    if (mapRef.current) focusPlace(mapRef.current, pt, true);
   };
 
   const startDirectionsToPoint = (pt: MapPoint) => {
@@ -434,9 +472,18 @@ export function DzalekaInteractiveMap() {
   };
 
   return (
-    <div ref={appRef} className="map-browser relative w-full h-full bg-slate-900 overflow-hidden">
-      {feedback && <div role="status" className="absolute top-32 right-3 left-3 md:left-auto md:max-w-sm z-40 rounded-lg bg-white p-3 text-sm text-slate-800 shadow-md">{feedback}<button type="button" aria-label="Dismiss message" onClick={() => setFeedback('')} className="ml-2 px-2">×</button></div>}
-      {mapError && <p role="alert" className="absolute inset-x-3 top-32 z-40 rounded-lg bg-white p-4 text-sm">The map could not load. Open the places menu or browse the directory below.</p>}
+    <div ref={appRef} className="map-browser relative w-full h-full bg-slate-100 overflow-hidden"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || showPrintModal) return;
+        if (searchFocused) setSearchFocused(false);
+        else {
+          setSidebarOpen(false);
+          setDirectionsMode(false);
+          directoryButtonRef.current?.focus({ preventScroll: true });
+        }
+      }}>
+      {feedback && <div role="status" className="absolute top-32 right-3 left-3 md:left-auto md:max-w-sm z-40 rounded bg-white p-3 text-sm text-slate-800 shadow-md">{feedback}<button type="button" aria-label="Dismiss message" onClick={() => setFeedback('')} className="ml-2 px-2">×</button></div>}
+      {mapError && <p role="alert" className="absolute inset-x-3 top-32 z-40 rounded bg-white p-4 text-sm">The map could not load. Open the places menu or browse the directory below.</p>}
       {/* GLOBAL PRINT STYLES FOR CLEAN PDF OUTPUT */}
       {showPrintModal && <style>{`
         @media print {
@@ -480,19 +527,19 @@ export function DzalekaInteractiveMap() {
       {/* TOP FLOATING CONTROLS WRAPPER (MOBILE SWIPEABLE CAROUSEL & DESKTOP FLEX) */}
       <div className="absolute top-3 left-3 right-3 z-30 pointer-events-none flex flex-col gap-2 print-hidden">
 
-        {/* FLOATING PILL SEARCH BAR */}
-        <div className="pointer-events-auto relative w-full md:max-w-md">
-          <div className="rounded-full bg-white  shadow-md border border-slate-200 focus-within:ring-2 focus-within:ring-primary-800 h-14 px-2 flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 shrink-0">
-              <svg className="h-3.5 w-3.5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        {/* Place search */}
+        <div className="pointer-events-auto relative w-full md:max-w-[25rem] lg:max-w-md">
+          <div className="rounded bg-white shadow-sm border border-slate-300 focus-within:ring-2 focus-within:ring-primary-800 h-14 px-1.5 flex items-center gap-1">
+            <div className="ml-2 hidden sm:block shrink-0">
+              <svg className="h-5 w-5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
             <input
               type="search"
               aria-label="Search Dzaleka places"
-              onKeyDown={(event) => { if (event.key === 'Escape') setSearchFocused(false); }}
-              placeholder="Search Dzaleka places & directions..."
+              onKeyDown={(event) => { if (event.key === 'Escape') event.preventDefault(); }}
+              placeholder="Search places"
               value={searchQuery}
               onFocus={() => setSearchFocused(true)}
               onChange={(e) => {
@@ -500,25 +547,26 @@ export function DzalekaInteractiveMap() {
                 setSearchFocused(true);
               }}
               style={{ outline: 'none', border: 'none', boxShadow: 'none' }}
-              className="w-full bg-transparent text-[16px] sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-0 font-medium border-0 outline-none"
+              className="min-w-0 flex-1 px-2 bg-transparent text-[16px] sm:text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:ring-0 font-medium border-0 outline-none"
             />
             {searchQuery && (
               <button
-                aria-label="Clear search" onClick={() => setSearchQuery('')}
-                className="w-11 h-11 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0"
+                aria-label="Clear search" onClick={() => { setSearchQuery(''); setSearchFocused(false); }}
+                className="w-11 h-11 rounded hover:bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold shrink-0"
               >
                 ✕
               </button>
             )}
             <button
               onClick={() => {
+                setSearchFocused(false);
                 setDirectionsMode(!directionsMode);
                 setSidebarOpen(true);
               }}
-              className={`px-2.5 py-1 rounded-full text-xs font-semibold transition-colors shrink-0 flex items-center gap-1 ${
+              className={`min-w-11 justify-center px-2 py-1 rounded text-sm font-semibold transition-colors shrink-0 flex items-center gap-1 ${
                 directionsMode ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
-              title="Get Directions"
+              aria-pressed={directionsMode} title="Get Directions"
             >
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -527,9 +575,16 @@ export function DzalekaInteractiveMap() {
             </button>
             <div className="h-5 w-px bg-slate-200 shrink-0"></div>
             <button
-              aria-expanded={sidebarOpen} aria-controls="map-place-panel" onClick={() => setSidebarOpen(!sidebarOpen)}
-              className={`w-11 h-11 rounded-full flex items-center justify-center transition-colors shrink-0 ${
-                sidebarOpen ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+              ref={directoryButtonRef}
+              aria-expanded={sidebarOpen && !directionsMode} aria-controls="map-place-panel"
+              onClick={() => {
+                setSearchFocused(false);
+                setSidebarOpen(!sidebarOpen || directionsMode);
+                setDirectionsMode(false);
+                setSelectedPoint(null);
+              }}
+              className={`w-11 h-11 rounded flex items-center justify-center transition-colors shrink-0 ${
+                sidebarOpen && !directionsMode ? 'bg-primary-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }`}
               title="Toggle Directory Sidebar"
             >
@@ -541,21 +596,21 @@ export function DzalekaInteractiveMap() {
 
           {/* Autocomplete Suggestions Dropdown */}
           {searchFocused && (
-            <div className="absolute top-full mt-2 left-0 right-0 bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden z-50 max-h-80 overflow-y-auto">
+            <div className="absolute top-full mt-2 left-0 right-0 bg-white rounded shadow-md border border-slate-200 z-50 max-h-[min(20rem,50dvh)] overflow-y-auto">
               <div className="px-3.5 py-2 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-500 uppercase tracking-wider">
-                  {searchQuery ? `Matching Places (${filteredPoints.length})` : 'Popular Locations'}
+                <span className="font-semibold text-slate-700 tabular-nums">
+                  {searchQuery ? `Matching places (${filteredPoints.length})` : 'Popular places'}
                 </span>
                 <button
                   onClick={() => setSearchFocused(false)}
-                  className="text-slate-400 hover:text-slate-600 font-bold"
+                  className="text-primary-800 underline underline-offset-4"
                 >
-                  Close ✕
+                  Close
                 </button>
               </div>
               <div className="divide-y divide-slate-100">
                 {suggestions.length === 0 ? (
-                  <div className="p-4 text-xs text-slate-400 text-center">
+                  <div className="p-4 text-sm text-slate-600 text-center">
                     No matching places found for "{searchQuery}"
                   </div>
                 ) : (
@@ -569,10 +624,9 @@ export function DzalekaInteractiveMap() {
                       <div className="shrink-0" dangerouslySetInnerHTML={{ __html: getPinSvgOnly(pt.type) }} />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
-                          <h5 className="text-xs font-bold text-slate-900 group-hover:text-sky-700 truncate">
+                          <h5 className="text-sm font-semibold text-slate-900 group-hover:text-primary-800">
                             {pt.name}
                           </h5>
-                          <span className="text-xs text-slate-400 font-mono shrink-0">#{pt.osmId}</span>
                         </div>
                         <p className="text-xs text-slate-500 truncate mt-0.5">
                           {pt.categoryLabel} {pt.zone ? `• ${pt.zone}` : ''}
@@ -586,100 +640,37 @@ export function DzalekaInteractiveMap() {
           )}
         </div>
 
-        {/* MOBILE HORIZONTALLY SWIPEABLE ACTION CHIPS & CATEGORY CAROUSEL */}
-        <div className="pointer-events-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 max-w-full">
-          {/* COMMUNITY PLACE SUBMISSION FORM BUTTON */}
-          <a href="/map/submit"
-            className="flex items-center gap-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 text-sm font-semibold shadow-md ring-1 ring-slate-900/10 shrink-0"
-            title="Suggest a place or update its details"
-          >
-            <span className="font-bold text-sm">+</span>
-            <span>Suggest a place</span>
-          </a>
-
-          {/* PRINTABLE PDF BUTTON */}
-          <button
-            onClick={() => setShowPrintModal(true)}
-            className="flex items-center gap-1.5 rounded-full bg-white hover:bg-slate-50 text-slate-800 px-4 py-2 text-sm font-semibold shadow-md ring-1 ring-slate-200 shrink-0"
-          >
-            <svg className="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
-            <span>Print directory</span>
-          </button>
-
-          {/* EMERGENCY CONTACTS BUTTON */}
-          <a href="/get-help-now"
-            className="flex items-center gap-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 text-sm font-semibold shadow-md ring-1 ring-red-700/20 shrink-0 cursor-pointer"
-          >
-            <span>Emergency</span>
-          </a>
-
-          <div className="h-4 w-px bg-slate-300/60 shrink-0 mx-0.5"></div>
-
-          {/* CATEGORY CHIPS */}
-          <button
-            aria-pressed={activeCategory === 'all'} onClick={() => setActiveCategory('all')}
-            className={`px-3.5 py-1.5 text-sm font-semibold rounded-full shrink-0 ${
-              activeCategory === 'all' ? 'bg-slate-900 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200'
-            }`}
-          >
-            All ({MAP_POINTS.length})
-          </button>
-          <button
-            aria-pressed={activeCategory === 'health'} onClick={() => setActiveCategory('health')}
-            className={`px-3.5 py-1.5 text-sm font-semibold rounded-full shrink-0 flex items-center gap-1 ${
-              activeCategory === 'health' ? 'bg-red-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200'
-            }`}
-          >
-            <span className="inline-block w-2 h-2 rounded-full bg-red-500"></span>
-            Healthcare
-          </button>
-          <button
-            aria-pressed={activeCategory === 'education'} onClick={() => setActiveCategory('education')}
-            className={`px-3.5 py-1.5 text-sm font-semibold rounded-full shrink-0 flex items-center gap-1 ${
-              activeCategory === 'education' ? 'bg-sky-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200'
-            }`}
-          >
-            <span className="inline-block w-2 h-2 rounded-full bg-sky-500"></span>
-            Education
-          </button>
-          <button
-            aria-pressed={activeCategory === 'market'} onClick={() => setActiveCategory('market')}
-            className={`px-3.5 py-1.5 text-sm font-semibold rounded-full shrink-0 flex items-center gap-1 ${
-              activeCategory === 'market' ? 'bg-green-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200'
-            }`}
-          >
-            <span className="inline-block w-2 h-2 rounded-full bg-green-500"></span>
-            Commerce
-          </button>
-          <button
-            aria-pressed={activeCategory === 'service'} onClick={() => setActiveCategory('service')}
-            className={`px-3.5 py-1.5 text-sm font-semibold rounded-full shrink-0 flex items-center gap-1 ${
-              activeCategory === 'service' ? 'bg-slate-800 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200'
-            }`}
-          >
-            <span className="inline-block w-2 h-2 rounded-full bg-slate-400"></span>
-            Services
-          </button>
-          <button
-            aria-pressed={activeCategory === 'culture'} onClick={() => setActiveCategory('culture')}
-            className={`px-3.5 py-1.5 text-sm font-semibold rounded-full shrink-0 flex items-center gap-1 ${
-              activeCategory === 'culture' ? 'bg-amber-600 text-white shadow-2xs' : 'bg-white text-slate-700 border border-slate-200'
-            }`}
-          >
-            <span className="inline-block w-2 h-2 rounded-full bg-amber-500"></span>
-            Culture
-          </button>
+        {/* Category filters */}
+        <div className="pointer-events-auto flex items-center gap-2 self-start max-w-full">
+          <select aria-label="Filter places by category" value={activeCategory}
+            onFocus={() => setSearchFocused(false)}
+            onChange={(event) => chooseCategory(event.target.value)}
+            className="min-w-0 border-slate-300 bg-white pl-3 pr-8 text-slate-900 shadow-sm lg:hidden">
+            {categories.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select>
+          <div role="group" aria-label="Filter places by category" className="hidden divide-x divide-slate-200 rounded border border-slate-300 bg-white shadow-sm lg:flex">
+            {categories.map(({ id, label }) => (
+              <button key={id} type="button" aria-pressed={activeCategory === id}
+                onClick={() => chooseCategory(id)}
+                className="px-3 text-sm font-medium text-slate-800 first:rounded-l last:rounded-r hover:bg-slate-50">
+                {label}
+              </button>
+            ))}
+          </div>
+          <a href="/get-help-now" className="inline-flex shrink-0 items-center rounded border border-red-200 bg-red-50 px-3 font-medium text-red-800 shadow-sm hover:bg-red-100 lg:hidden">Get help now</a>
         </div>
       </div>
 
-      {/* FLOATING MAP LAYER SWITCHER (LEFT BOTTOM CORNER ON MOBILE) */}
-      <div className="absolute left-3 bottom-8 z-20 print-hidden">
-        <div className="flex items-center bg-white  rounded-full shadow-lg border border-slate-200 p-1 text-xs font-semibold">
+      <div className="absolute right-3 top-3 z-20 hidden gap-2 md:flex print-hidden">
+        <a href="/map/submit" className="inline-flex items-center rounded bg-primary-900 px-4 font-medium text-white shadow-sm hover:bg-primary-800">Suggest a place</a>
+        <button onClick={() => setShowPrintModal(true)} className="rounded border border-slate-300 bg-white px-4 font-medium text-slate-800 shadow-sm hover:bg-slate-50">Print directory</button>
+      </div>
+
+      <div className={`absolute left-3 bottom-12 sm:bottom-8 z-20 print-hidden ${sidebarOpen ? 'hidden' : ''}`}>
+        <div className="flex items-center bg-white rounded shadow-sm border border-slate-200 p-1 text-xs font-semibold">
           <button
             aria-pressed={activeLayer === 'satellite'} onClick={() => changeTileLayer('satellite')}
-            className={`px-2.5 py-1 rounded-full transition-colors ${
+            className={`px-2 py-1 rounded transition-colors ${
               activeLayer === 'satellite' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -687,7 +678,7 @@ export function DzalekaInteractiveMap() {
           </button>
           <button
             aria-pressed={activeLayer === 'streets'} onClick={() => changeTileLayer('streets')}
-            className={`px-2.5 py-1 rounded-full transition-colors ${
+            className={`px-2 py-1 rounded transition-colors ${
               activeLayer === 'streets' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -695,7 +686,7 @@ export function DzalekaInteractiveMap() {
           </button>
           <button
             aria-pressed={activeLayer === 'humanitarian'} onClick={() => changeTileLayer('humanitarian')}
-            className={`px-2.5 py-1 rounded-full transition-colors ${
+            className={`px-2 py-1 rounded transition-colors ${
               activeLayer === 'humanitarian' ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
@@ -705,10 +696,10 @@ export function DzalekaInteractiveMap() {
       </div>
 
       {/* RIGHT SIDE NAVIGATION CONTROLS */}
-      <div className="absolute right-3 bottom-8 z-20 flex flex-col gap-2 print-hidden">
+      <div className={`absolute right-3 bottom-12 sm:bottom-8 z-20 flex-col gap-1 print-hidden ${sidebarOpen ? 'hidden md:flex' : 'flex'}`}>
         <button
           onClick={handleRecenter}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white  text-slate-800 shadow-lg border border-slate-200 hover:bg-slate-100 transition-colors"
+          className="flex h-11 w-11 items-center justify-center rounded bg-white text-slate-800 shadow-sm border border-slate-200 hover:bg-slate-100 transition-colors"
           title="Center Map on Dzaleka"
         >
           <svg className="h-5 w-5 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -718,21 +709,21 @@ export function DzalekaInteractiveMap() {
         </button>
         <button
           onClick={handleZoomIn}
-          className="flex h-11 w-11 items-center justify-center rounded-t-xl bg-white  text-slate-800 shadow-lg border border-slate-200 hover:bg-slate-100 transition-colors font-bold text-lg"
+          className="flex h-11 w-11 items-center justify-center rounded bg-white  text-slate-800 shadow-sm border border-slate-200 hover:bg-slate-100 transition-colors font-bold text-lg"
           title="Zoom In"
         >
           +
         </button>
         <button
           onClick={handleZoomOut}
-          className="flex h-11 w-11 items-center justify-center rounded-b-xl bg-white  text-slate-800 shadow-lg border border-slate-200 border-t-0 hover:bg-slate-100 transition-colors font-bold text-lg"
+          className="flex h-11 w-11 items-center justify-center rounded bg-white  text-slate-800 shadow-lg border border-slate-200 hover:bg-slate-100 transition-colors font-bold text-lg"
           title="Zoom Out"
         >
           −
         </button>
         <button
           onClick={toggleFullscreen}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white  text-slate-800 shadow-lg border border-slate-200 hover:bg-slate-100 transition-colors mt-1"
+          className="flex h-11 w-11 items-center justify-center rounded bg-white text-slate-800 shadow-sm border border-slate-200 hover:bg-slate-100 transition-colors mt-1"
           title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen Map'}
         >
           <svg className="h-4 w-4 text-slate-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -743,35 +734,31 @@ export function DzalekaInteractiveMap() {
 
       {/* RESPONSIVE SIDEBAR / MOBILE BOTTOM DRAWER */}
       {sidebarOpen && (
-        <div id="map-place-panel" className="absolute inset-x-3 bottom-3 top-auto max-h-[55%] md:max-h-none md:top-32 md:bottom-8 md:left-3 md:right-auto md:w-96 rounded-2xl bg-white shadow-lg border border-slate-200/90 flex flex-col overflow-hidden z-20 print-hidden">
+        <div id="map-place-panel" ref={panelRef} tabIndex={-1} role="region" aria-label={directionsMode ? 'Directions' : selectedPoint?.name || 'Places'} className="absolute inset-x-3 bottom-12 top-auto max-h-[55%] md:max-h-none md:top-32 md:bottom-8 md:left-3 md:right-auto md:w-96 rounded bg-white shadow-lg border border-slate-200/90 flex flex-col overflow-hidden z-20 print-hidden">
 
-          {/* Mobile Handle Drag Line */}
-          <div className="w-12 h-1 bg-slate-300 rounded-full mx-auto my-2 md:hidden"></div>
-
-          {/* DIRECTIONS MODE PANEL */}
+          {/* Directions panel */}
           {directionsMode ? (
             <div className="flex-1 overflow-y-auto flex flex-col justify-between p-4">
               <div>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-sky-600 "></span>
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                    <h3 className="text-base font-semibold text-slate-900">
                       Directions
                     </h3>
                   </div>
                   <button
                     onClick={() => { setDirectionsMode(false); setSidebarOpen(false); }}
-                    className="text-xs font-semibold text-slate-400 hover:text-slate-700"
+                    className="text-sm font-medium text-primary-800 underline underline-offset-4"
                   >
-                    Close ✕
+                    Close
                   </button>
                 </div>
 
-                {/* Travel Mode Pills */}
-                <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                {/* Travel modes */}
+                <div className="mt-3 grid grid-cols-3 gap-1 rounded bg-slate-100 p-1 text-xs font-semibold">
                   <button
                     aria-pressed={travelMode === 'driving'} onClick={() => setTravelMode('driving')}
-                    className={`py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+                    className={`py-1.5 rounded transition-colors flex items-center justify-center gap-1.5 ${
                       travelMode === 'driving' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -783,7 +770,7 @@ export function DzalekaInteractiveMap() {
                   </button>
                   <button
                     aria-pressed={travelMode === 'walking'} onClick={() => setTravelMode('walking')}
-                    className={`py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+                    className={`py-1.5 rounded transition-colors flex items-center justify-center gap-1.5 ${
                       travelMode === 'walking' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -794,7 +781,7 @@ export function DzalekaInteractiveMap() {
                   </button>
                   <button
                     aria-pressed={travelMode === 'transit'} onClick={() => setTravelMode('transit')}
-                    className={`py-1.5 rounded-lg transition-colors flex items-center justify-center gap-1.5 ${
+                    className={`py-1.5 rounded transition-colors flex items-center justify-center gap-1.5 ${
                       travelMode === 'transit' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -808,17 +795,17 @@ export function DzalekaInteractiveMap() {
                 {/* Origin & Destination Inputs */}
                 <div className="mt-4 space-y-2.5">
                   {/* Origin A */}
-                  <div className="rounded-xl border border-slate-200 p-2.5 bg-slate-50/70">
+                  <div className="rounded border border-slate-200 p-2.5 bg-slate-50/70">
                     <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
                       <span className="flex items-center gap-1.5 text-green-700 font-bold">
                         <span className="w-2.5 h-2.5 rounded-full bg-green-600 inline-block"></span>
-                        START POINT (A)
+                        Start
                       </span>
                       <button
                         onClick={handleGetUserLocation}
                         className="text-sky-700 hover:underline flex items-center gap-1 text-xs"
                       >
-                        {locatingUser ? 'Locating...' : '📍 My GPS'}
+                        {locatingUser ? 'Locating...' : 'Use my location'}
                       </button>
                     </div>
                     <select
@@ -832,20 +819,20 @@ export function DzalekaInteractiveMap() {
                         const found = allOptions.find((o) => o.name === e.target.value);
                         if (found) setOriginPoint(found);
                       }}
-                      className="w-full bg-white rounded-lg border border-slate-300 p-1.5 text-[16px] sm:text-sm text-slate-900 font-semibold focus:outline-none focus:border-sky-500"
+                      className="w-full bg-white rounded border border-slate-300 py-1.5 pl-2 pr-8 text-[16px] sm:text-sm text-slate-900 font-medium truncate focus:outline-none focus:border-sky-500"
                     >
                       {!DEFAULT_ORIGINS.some((point) => point.name === originPoint.name) && !MAP_POINTS.some((point) => point.name === originPoint.name) && <option value={originPoint.name}>{originPoint.name}</option>}
                       <optgroup label="Primary Gates & Centers">
                         {DEFAULT_ORIGINS.map((orig) => (
                           <option key={orig.name} value={orig.name}>
-                            {orig.name} ({orig.lat.toFixed(3)}, {orig.lng.toFixed(3)})
+                            {orig.name}
                           </option>
                         ))}
                       </optgroup>
                       <optgroup label="Community Facilities & Places in Camp">
                         {MAP_POINTS.map((pt) => (
                           <option key={`orig-${pt.id}`} value={pt.name}>
-                            {pt.name} ({pt.categoryLabel})
+                            {pt.name}
                           </option>
                         ))}
                       </optgroup>
@@ -877,15 +864,15 @@ export function DzalekaInteractiveMap() {
                       <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
                       </svg>
-                      <span>Swap A ⇄ B</span>
+                      <span>Swap places</span>
                     </button>
                   </div>
 
                   {/* Destination B */}
-                  <div className="rounded-xl border border-slate-200 p-2.5 bg-slate-50/70">
+                  <div className="rounded border border-slate-200 p-2.5 bg-slate-50/70">
                     <div className="text-xs font-semibold text-red-700 flex items-center gap-1.5 mb-1">
                       <span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>
-                      DESTINATION (B)
+                      Destination
                     </div>
                     <select
                       aria-label="Destination"
@@ -897,19 +884,19 @@ export function DzalekaInteractiveMap() {
                           setSelectedPoint(found);
                         }
                       }}
-                      className="w-full bg-white rounded-lg border border-slate-300 p-1.5 text-[16px] sm:text-sm text-slate-900 font-semibold focus:outline-none focus:border-sky-500"
+                      className="w-full bg-white rounded border border-slate-300 py-1.5 pl-2 pr-8 text-[16px] sm:text-sm text-slate-900 font-medium truncate focus:outline-none focus:border-sky-500"
                     >
                       {destinationPoint?.id === 'custom-origin' && <option value="custom-origin">{destinationPoint.name}</option>}
                       {MAP_POINTS.map((pt) => (
                         <option key={`dest-${pt.id}`} value={pt.id}>
-                          {pt.name} ({pt.categoryLabel})
+                          {pt.name}
                         </option>
                       ))}
                     </select>
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700" role="status">
+                <div className="mt-4 rounded border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700" role="status">
                   {routeStatus === 'loading' && <p>Finding a road route…</p>}
                   {routeStatus === 'error' && <p>A road route could not be loaded. Open Google Maps below to check directions.</p>}
                   {routeStatus === 'external' && <p>Open Google Maps below for {travelMode === 'walking' ? 'walking directions' : 'available transit options'}.</p>}
@@ -927,7 +914,7 @@ export function DzalekaInteractiveMap() {
                   <a
                     href={`https://www.google.com/maps/dir/?api=1&origin=${originPoint.lat},${originPoint.lng}&destination=${destinationPoint.lat},${destinationPoint.lng}&travelmode=${travelMode}`}
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-colors w-full"
+                    className="flex items-center justify-center gap-2 rounded bg-slate-900 px-4 py-2.5 text-xs font-bold text-white shadow-md hover:bg-slate-800 transition-colors w-full"
                   >
                     <svg className="h-4 w-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -938,14 +925,14 @@ export function DzalekaInteractiveMap() {
                     <a
                       href={`https://maps.apple.com/?saddr=${originPoint.lat},${originPoint.lng}&daddr=${destinationPoint.lat},${destinationPoint.lng}`}
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+                      className="flex items-center justify-center gap-1 rounded border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
                     >
                       <span>Apple Maps</span>
                     </a>
                     <a
                       href={`https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route=${originPoint.lat}%2C${originPoint.lng}%3B${destinationPoint.lat}%2C${destinationPoint.lng}`}
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-1 rounded-lg border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+                      className="flex items-center justify-center gap-1 rounded border border-slate-300 bg-white py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
                     >
                       <span>OpenStreetMap</span>
                     </a>
@@ -958,7 +945,7 @@ export function DzalekaInteractiveMap() {
             <div className="flex-1 overflow-y-auto p-4 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+                  <span className="text-sm font-medium text-slate-700">
                     {selectedPoint.categoryLabel}
                   </span>
                   <button
@@ -972,11 +959,11 @@ export function DzalekaInteractiveMap() {
                 <h3 className="mt-3 text-base font-bold text-slate-950 leading-snug">
                   {selectedPoint.name}
                 </h3>
-                <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
                   {selectedPoint.description}
                 </p>
 
-                <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 text-xs border border-slate-200/80">
+                <div className="mt-4 space-y-2 rounded bg-slate-50 p-3 text-sm border border-slate-200/80">
                   <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-slate-600">
                     <span className="font-semibold text-slate-500">Zone / Sector:</span>
                     <span>{selectedPoint.zone || 'Dzaleka Sector'}</span>
@@ -994,7 +981,7 @@ export function DzalekaInteractiveMap() {
                       className="font-mono text-xs text-sky-700 hover:underline flex items-center gap-1"
                     >
                       {selectedPoint.lat.toFixed(5)}, {selectedPoint.lng.toFixed(5)}
-                      <span>{copiedCoords ? '(Copied)' : '📋'}</span>
+                      <span>{copiedCoords ? '(Copied)' : 'Copy'}</span>
                     </button>
                   </div>
                   <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-slate-600">
@@ -1012,7 +999,7 @@ export function DzalekaInteractiveMap() {
               <div className="mt-6 pt-4 border-t border-slate-100 flex flex-col gap-2">
                 <button
                   onClick={() => startDirectionsToPoint(selectedPoint)}
-                  className="flex items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-sky-500 transition-colors w-full"
+                  className="flex items-center justify-center gap-2 rounded bg-primary-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-800 transition-colors w-full"
                 >
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -1022,7 +1009,7 @@ export function DzalekaInteractiveMap() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => sharePoint(selectedPoint)}
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+                    className="flex flex-1 items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
                   >
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342a3 3 0 100-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684zm0-12a3 3 0 105.368-2.684 3 3 0 00-5.368 2.684z" />
@@ -1032,7 +1019,7 @@ export function DzalekaInteractiveMap() {
                   <a
                     href={`https://www.google.com/maps/dir/?api=1&destination=${selectedPoint.lat},${selectedPoint.lng}`}
                     rel="noopener noreferrer"
-                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
+                    className="flex flex-1 items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 transition-colors"
                   >
                     <span>Open in Google Maps</span>
                   </a>
@@ -1041,7 +1028,7 @@ export function DzalekaInteractiveMap() {
                   <a
                     href={`https://www.openstreetmap.org/${selectedPoint.osmType}/${selectedPoint.osmId}`}
                     rel="noopener noreferrer"
-                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 w-full"
+                    className="flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 w-full"
                   >
                     <span>View on OpenStreetMap</span>
                   </a>
@@ -1049,7 +1036,7 @@ export function DzalekaInteractiveMap() {
                 {selectedPoint.encyclopediaUrl && (
                   <a
                     href={selectedPoint.encyclopediaUrl}
-                    className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 transition-colors w-full"
+                    className="flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-900 hover:bg-slate-50 transition-colors w-full"
                   >
                     <span>Read the history entry</span>
                   </a>
@@ -1059,37 +1046,31 @@ export function DzalekaInteractiveMap() {
           ) : (
             /* LIST OF ALL FACILITIES */
             <div className="flex-1 overflow-y-auto p-2 divide-y divide-slate-100 space-y-1">
-              <div className="p-2 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-500 uppercase tracking-wider">
-                  Dzaleka Infrastructure
-                </span>
-                <div className="flex items-center gap-2">
-                  <a href="/map/submit"
-                    className="px-2 py-0.5 rounded bg-green-600 text-white font-bold text-xs hover:bg-green-700"
-                  >
-                    + Suggest Place
-                  </a>
-                  <span className="font-mono text-slate-400">{filteredPoints.length}</span>
-                </div>
+              <div className="flex items-center justify-between border-b border-slate-200 px-2">
+                <span className="font-semibold tabular-nums text-slate-900">Places ({filteredPoints.length})</span>
+                <button onClick={() => setSidebarOpen(false)} className="text-primary-800 underline underline-offset-4">Close</button>
+              </div>
+              <div className="flex items-center justify-between gap-2 px-2 text-sm text-primary-800 md:hidden">
+                <a href="/map/submit" className="inline-flex items-center underline underline-offset-4">Suggest a place</a>
+                <button onClick={() => setShowPrintModal(true)} className="underline underline-offset-4">Print directory</button>
               </div>
               {filteredPoints.length === 0 ? (
-                <div className="py-12 text-center text-xs text-slate-400">
+                <div className="py-12 text-center text-sm text-slate-600">
                   No places found matching "{searchQuery}".
                 </div>
               ) : (
                 filteredPoints.map((pt) => (
                   <div
                     key={pt.id}
-                    className="p-2.5 rounded-lg cursor-pointer transition-colors hover:bg-slate-50 flex items-start justify-between gap-2"
+                    className="p-2.5 rounded cursor-pointer transition-colors hover:bg-slate-50 flex items-start justify-between gap-2"
                   >
                     <button type="button" onClick={() => selectAndFly(pt)} className="min-w-0 flex-1 text-left">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                        <span className="text-xs font-medium text-slate-600">
                           {pt.categoryLabel}
                         </span>
-                        <span className="text-xs text-slate-400 font-mono">#{pt.osmId}</span>
                       </div>
-                      <h4 className="mt-1 font-bold text-slate-900 text-xs hover:text-sky-700 truncate">
+                      <h4 className="mt-1 font-semibold text-slate-900 text-sm hover:text-primary-800">
                         {pt.name}
                       </h4>
                       <p className="mt-0.5 text-xs leading-4 text-slate-600 line-clamp-1">
@@ -1101,7 +1082,7 @@ export function DzalekaInteractiveMap() {
                         e.stopPropagation();
                         startDirectionsToPoint(pt);
                       }}
-                      className="p-1.5 text-sky-700 hover:bg-sky-50 rounded-lg shrink-0 mt-1"
+                      className="p-1.5 text-sky-700 hover:bg-sky-50 rounded shrink-0 mt-1"
                       title="Directions"
                     >
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1119,7 +1100,7 @@ export function DzalekaInteractiveMap() {
       {/* PRINTABLE PDF MAP SHEET GENERATOR MODAL */}
       {showPrintModal && (
         <Modal label="Printable place directory" onClose={() => setShowPrintModal(false)}><div className="printable-sheet-modal">
-          <div className="w-full max-w-4xl bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[95vh] flex flex-col">
+          <div className="w-full max-w-4xl bg-white rounded shadow-2xl border border-slate-200 overflow-hidden my-auto max-h-[95vh] flex flex-col">
 
             {/* Modal Header Bar (Hidden in Print) */}
             <div className="p-4 bg-slate-900 text-white flex items-center justify-between print-hidden shrink-0 border-b border-slate-800">
@@ -1134,7 +1115,7 @@ export function DzalekaInteractiveMap() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={handlePrintSheet}
-                  className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 shadow-2xs transition-colors"
+                  className="px-4 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs border border-slate-700 shadow-2xs transition-colors"
                 >
                   Print / Save as PDF
                 </button>
@@ -1175,7 +1156,7 @@ export function DzalekaInteractiveMap() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
                   Places ({MAP_POINTS.length})
                 </h3>
-                <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                <div className="overflow-x-auto border border-slate-200 rounded">
                   <table className="w-full text-left text-xs"><caption className="sr-only">Mapped places in Dzaleka</caption>
                     <thead className="bg-slate-100 border-b border-slate-200 font-semibold text-slate-700">
                       <tr>

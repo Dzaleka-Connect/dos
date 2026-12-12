@@ -1,4 +1,5 @@
 ---
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
 
 // Create SEO metadata
@@ -71,34 +72,20 @@ const aboutStructuredData = {
 >
   <script type="application/ld+json" set:html={JSON.stringify(aboutStructuredData)} />
 
-  <div class="min-h-screen bg-white">
-    <div class="bg-white py-4 px-4 sm:px-6 lg:px-8 border-b">
-      <div class="max-w-7xl mx-auto">
-        <a href="/jobs" class="inline-flex items-center text-sm font-medium text-gray-500 hover:text-gray-700">
-          <svg class="mr-2 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M7.707 14.707a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l2.293 2.293a1 1 0 010 1.414z" clip-rule="evenodd" />
-          </svg>
-          Back to Jobs
-        </a>
-      </div>
-    </div>
-    <!-- Header -->
-    <div class="bg-gray-900 py-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h1 class="text-4xl font-bold text-white mb-4">About Community Job Board</h1>
-        <p class="text-xl text-white/90">
-          Jobs, training and volunteer roles for people living in and around Dzaleka
-        </p>
-      </div>
-    </div>
-
+  <CollectionHeader
+    title="About the community job board"
+    description="Jobs, training and volunteer roles for people living in and around Dzaleka."
+    compact
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Jobs', href: '/jobs' }, { label: 'About the job board' }]}
+  />
+  <div>
     <!-- Main Content -->
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <!-- Mission & Vision -->
-      <div class="space-y-12 mb-16">
+      <div class="space-y-8 mb-10">
         <div>
           <h2 class="text-3xl font-bold text-gray-900 mb-6">Our mission</h2>
-          <p class="text-lg text-gray-600">
+          <p class="text-base leading-7 text-slate-700">
             To help people in Dzaleka find paid work, training and volunteer roles, and to help
             organisations reach the people they want to hire.
           </p>
@@ -106,7 +93,7 @@ const aboutStructuredData = {
 
         <div>
           <h2 class="text-3xl font-bold text-gray-900 mb-6">Our vision</h2>
-          <p class="text-lg text-gray-600">
+          <p class="text-base leading-7 text-slate-700">
             Anyone in Dzaleka who is looking for work can see the openings in one place, in plain language,
             with a clear way to apply.
           </p>

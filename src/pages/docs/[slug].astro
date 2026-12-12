@@ -1,4 +1,5 @@
 ---
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { getDocGroup, getRelatedDocs, groupDocs } from '../../data/docsNavigation';
@@ -20,51 +21,15 @@ const { Content } = await render(doc);
 ---
 
 <DocsLayout title={`${doc.data.title} - Documentation`}>
-  <div class="min-h-screen bg-gray-50">
-    <header class="border-b border-gray-200 bg-white">
-      <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        <nav class="text-sm text-gray-500" aria-label="Breadcrumb">
-          <ol class="flex flex-wrap items-center gap-2">
-            <li><a href="/docs" class="hover:text-gray-700">Docs</a></li>
-            {currentGroup && (
-              <>
-                <li>/</li>
-                <li>{currentGroup.title}</li>
-              </>
-            )}
-          </ol>
-        </nav>
-        <div class="mt-4 max-w-3xl">
-          {currentGroup && (
-            <p class="text-sm font-medium text-gray-500">{currentGroup.title}</p>
-          )}
-          <h1 class="mt-2 text-3xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
-            {doc.data.title}
-          </h1>
-          {doc.data.description && (
-            <p class="mt-4 text-base leading-7 text-gray-600">
-              {doc.data.description}
-            </p>
-          )}
-          <div class="mt-6 flex flex-wrap gap-3">
-            <a
-              href="/docs"
-              class="min-h-[44px] inline-flex items-center rounded border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-            >
-              All docs
-            </a>
-            <a
-              href="/search"
-              class="min-h-[44px] inline-flex items-center rounded border border-primary-600 bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
-            >
-              Search the site
-            </a>
-          </div>
-        </div>
-      </div>
-    </header>
+  <div class="min-h-screen bg-slate-50">
+    <CollectionHeader
+      title={doc.data.title}
+      description={doc.data.description ?? ''}
+      breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Documentation', href: '/docs' }, { label: currentGroup?.title ?? doc.data.title }]}
+      action={{ href: '/search', label: 'Search the site' }}
+    />
 
-    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:py-8 sm:px-6 lg:px-8">
       <div class="space-y-8 lg:flex lg:items-start lg:gap-8 lg:space-y-0">
         <div class="lg:hidden">
           <label for="docs-nav" class="sr-only">Select documentation page</label>
@@ -86,9 +51,9 @@ const { Content } = await render(doc);
         <aside class="hidden lg:block lg:w-72 lg:flex-none">
           <nav class="sticky top-24 lg:top-44 space-y-4" aria-label="Documentation">
             {groupedDocs.map((group) => (
-              <div class="rounded border border-gray-200 bg-white">
-                <div class="border-b border-gray-200 px-4 py-3">
-                  <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-900">
+              <div class="rounded border border-slate-200 bg-white">
+                <div class="border-b border-slate-200 px-4 py-3">
+                  <h2 class="!text-base font-semibold text-slate-900">
                     {group.title}
                   </h2>
                 </div>
@@ -97,10 +62,11 @@ const { Content } = await render(doc);
                     <li>
                       <a
                         href={`/docs/${d.id}`}
-                        class={`block px-4 py-3 text-sm transition ${
+                        aria-current={d.id === doc.id ? 'page' : undefined}
+                        class={`block px-4 py-3 text-sm transition-colors ${
                           d.id === doc.id
                             ? 'bg-primary-50 text-primary-700 font-medium'
-                            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+                            : 'text-slate-600 hover:bg-slate-50 hover:text-gray-900'
                         }`}
                       >
                         {d.data.title}
@@ -114,20 +80,20 @@ const { Content } = await render(doc);
         </aside>
 
         <div class="min-w-0 flex-1 space-y-8">
-          <article class="rounded border border-gray-200 bg-white p-5 sm:p-8 lg:p-10">
-            <div class="prose max-w-none prose-headings:text-gray-900 prose-p:text-gray-700 prose-li:text-gray-700 prose-a:text-primary-700 prose-a:no-underline hover:prose-a:underline">
+          <article class="rounded border border-slate-200 bg-white p-5 sm:p-8 lg:p-10">
+            <div class="prose max-w-none [&_code]:[overflow-wrap:anywhere] prose-headings:text-gray-900 prose-p:text-gray-700 prose-li:text-gray-700 prose-a:text-primary-700 prose-a:underline hover:prose-a:decoration-2">
               <Content />
             </div>
           </article>
 
           {relatedDocs.length > 0 && (
-            <section class="rounded border border-gray-200 bg-white p-5 sm:p-8">
+            <section class="rounded border border-slate-200 bg-white p-5 sm:p-8">
               <h2 class="text-lg font-semibold text-gray-900">Related guides</h2>
               <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 {relatedDocs.map((d) => (
                   <a
                     href={`/docs/${d.id}`}
-                    class="rounded border border-gray-200 p-5 transition hover:border-primary-200 hover:bg-gray-50"
+                    class="rounded border border-slate-200 p-5 transition-colors hover:border-primary-200 hover:bg-slate-50"
                   >
                     <h3 class="text-base font-medium text-gray-900">{d.data.title}</h3>
                     {d.data.description && (
@@ -139,7 +105,7 @@ const { Content } = await render(doc);
             </section>
           )}
 
-          <section class="rounded border border-gray-200 bg-white p-5 sm:p-8">
+          <section class="rounded border border-slate-200 bg-white p-5 sm:p-8">
             <h2 class="text-lg font-semibold text-gray-900">Get help</h2>
             <p class="mt-2 text-sm leading-6 text-gray-600">
               If the guide does not answer your question, use the support or contact pages for follow-up help.
@@ -147,13 +113,13 @@ const { Content } = await render(doc);
             <div class="mt-4 flex flex-wrap gap-3">
               <a
                 href="/support"
-                class="min-h-[44px] inline-flex items-center rounded border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                class="min-h-[44px] inline-flex items-center rounded border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-slate-50"
               >
                 Support
               </a>
               <a
                 href="/contact"
-                class="min-h-[44px] inline-flex items-center rounded border border-primary-600 bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
+                class="min-h-[44px] inline-flex items-center rounded border border-primary-900 bg-primary-900 px-4 py-2 text-sm font-medium text-white hover:bg-primary-800"
               >
                 Contact
               </a>

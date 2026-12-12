@@ -1,4 +1,5 @@
 ---
+import FormHeader from '../../components/ui/FormHeader.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
 
 // Define SEO metadata
@@ -56,69 +57,11 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
     });
   </script>
 
-  <div class="min-h-screen bg-gray-50">
-    <!-- Back Button & Login -->
-    <div class="container mx-auto px-4 pt-6 flex items-center justify-between">
-      <a href="/visit" class="inline-flex items-center text-primary-600 hover:text-primary-700 font-medium group">
-        <svg class="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-        </svg>
-        <span>Back to Visit Page</span>
-      </a>
-      <a href="https://visit.dzaleka.com/login" rel="noopener noreferrer" class="min-h-[44px] inline-flex items-center px-4 py-2 bg-primary-900 hover:bg-primary-800 text-white text-sm font-medium rounded transition-colors">
-        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-        </svg>
-        Login / Sign Up
-      </a>
-    </div>
-
-    <!-- Hero Section -->
-    <div class="relative h-[50vh] overflow-hidden">
-      <!-- Background Image with Overlay -->
-      <div class="absolute inset-0">
-        <div class="absolute inset-0 bg-gradient-to-br from-primary-900/90 via-primary-800/90 to-primary-900/90"></div>
-        <img
-          src="https://tumainiletu.org/wp-content/uploads/2024/10/Badre_Bahaji_Tumaini_festival21_-31-1.jpg"
-          alt="Dzaleka Community Guides"
-          class="w-full h-full object-cover"
-        />
-      </div>
-
-      <!-- Content -->
-      <div class="relative z-20 h-full flex flex-col items-center justify-center py-8 md:py-16">
-        <div class="container mx-auto px-4 md:px-6">
-          <div class="max-w-4xl mx-auto text-center space-y-8">
-            <div class="inline-flex items-center space-x-2 bg-white/10 rounded px-4 md:px-6 py-2">
-              <span class="w-2 h-2 rounded-full bg-primary-400"></span>
-              <span class="text-xs md:text-sm text-white/90 font-medium tracking-wider uppercase">Join Our Team</span>
-            </div>
-
-            <div class="space-y-6">
-              <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white leading-tight">
-                Become a <span class="text-primary-400">Local Guide</span>
-              </h1>
-
-              <p class="text-lg md:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed">
-                Share your knowledge, experience, and passion for Dzaleka with visitors from around the world
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Registration Form Section -->
-    <section class="py-16 md:py-24">
-      <div class="container mx-auto px-4">
-        <div class="max-w-4xl mx-auto">
-          <div class="mb-12 text-center">
-            <h2 class="text-3xl md:text-4xl font-bold mb-4">Local Guide Registration Form</h2>
-            <p class="text-gray-600 max-w-2xl mx-auto">Complete the following form to register as a local guide with Visit Dzaleka. Your information will help us match you with tours and ensure a smooth and organized experience for visitors.</p>
-          </div>
-
-          <!-- Registration Form -->
-          <div class="bg-white rounded p-5 sm:p-8">
+  <FormHeader title="Become a local guide" description="Tell us about your experience and the tours you can offer visitors to Dzaleka." parent="Visit Dzaleka" href="/visit" />
+  <div class="bg-white">
+    <section class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+          <a href="https://visit.dzaleka.com/login" rel="noopener noreferrer" class="mb-4 inline-flex min-h-11 items-center text-primary-800 underline underline-offset-4">Log in or sign up with Visit Dzaleka</a>
+          <div class="rounded border border-slate-200 p-5 sm:p-8">
             <form
               id="guideRegistrationForm"
               action="/api/form-relay?form=visit-become-guide"
@@ -130,7 +73,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
 
               <!-- 1. Personal Information -->
               <div>
-                <h3 class="text-xl font-bold text-gray-900 pb-2 mb-6 border-b border-gray-200">1. Personal Information</h3>
+                <h2 class="mb-6 border-b border-slate-200 pb-2 text-slate-900">1. Personal information</h2>
 
                 <div class="grid md:grid-cols-2 gap-6">
                   <div>
@@ -139,7 +82,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                       type="text"
                       id="fullName"
                       name="fullName"
-                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                       required
                     >
                   </div>
@@ -150,7 +93,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                       type="email"
                       id="email"
                       name="email"
-                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                       required
                     >
                   </div>
@@ -164,7 +107,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                       type="tel"
                       id="phone"
                       name="phone"
-                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                       required
                     >
                   </div>
@@ -175,7 +118,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                       type="date"
                       id="dateOfBirth"
                       name="dateOfBirth"
-                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                       required
                     >
                   </div>
@@ -207,7 +150,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                       type="text"
                       id="languages"
                       name="languages"
-                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                       required
                     >
                   </div>
@@ -220,7 +163,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                       type="text"
                       id="emergencyContactName"
                       name="emergencyContactName"
-                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                       required
                     >
                   </div>
@@ -232,7 +175,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                       type="tel"
                       id="emergencyContactNumber"
                       name="emergencyContactNumber"
-                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                      class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                       required
                     >
                   </div>
@@ -241,7 +184,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
 
               <!-- 2. Tour Guide Availability -->
               <div>
-                <h3 class="text-xl font-bold text-gray-900 pb-2 mb-6 border-b border-gray-200">2. Tour Guide Availability</h3>
+                <h2 class="mb-6 border-b border-slate-200 pb-2 text-slate-900">2. Tour guide availability</h2>
 
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-4">Available days (select all that apply)</label>
@@ -298,7 +241,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
 
               <!-- 3. Experience & Interest -->
               <div>
-                <h3 class="text-xl font-bold text-gray-900 pb-2 mb-6 border-b border-gray-200">3. Experience & Interest</h3>
+                <h2 class="mb-6 border-b border-slate-200 pb-2 text-slate-900">3. Experience and interests</h2>
 
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-4">Previous tour guide experience (if any)</label>
@@ -320,7 +263,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                     id="experienceDetails"
                     name="experienceDetails"
                     rows="3"
-                    class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                    class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                   ></textarea>
                 </div>
 
@@ -330,7 +273,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                     id="interestReason"
                     name="interestReason"
                     rows="4"
-                    class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                    class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                     required
                   ></textarea>
                 </div>
@@ -338,7 +281,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
 
               <!-- 4. Other Relevant Skills/Experience -->
               <div>
-                <h3 class="text-xl font-bold text-gray-900 pb-2 mb-6 border-b border-gray-200">4. Other Relevant Skills/Experience</h3>
+                <h2 class="mb-6 border-b border-slate-200 pb-2 text-slate-900">4. Other relevant skills and experience</h2>
 
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-2" for="otherSkills">
@@ -348,7 +291,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                     id="otherSkills"
                     name="otherSkills"
                     rows="4"
-                    class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                    class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                     required
                   ></textarea>
                 </div>
@@ -356,7 +299,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
 
               <!-- 5. References -->
               <div>
-                <h3 class="text-xl font-bold text-gray-900 pb-2 mb-6 border-b border-gray-200">5. References</h3>
+                <h2 class="mb-6 border-b border-slate-200 pb-2 text-slate-900">5. References</h2>
                 <p class="text-sm text-gray-600 mb-4">Provide two references who can speak to your reliability and work ethic</p>
 
                 <div class="space-y-6">
@@ -370,7 +313,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                           type="text"
                           id="ref1Name"
                           name="ref1Name"
-                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                           required
                         >
                       </div>
@@ -381,7 +324,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                           type="text"
                           id="ref1Relationship"
                           name="ref1Relationship"
-                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                           required
                         >
                       </div>
@@ -393,7 +336,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                           type="tel"
                           id="ref1Phone"
                           name="ref1Phone"
-                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                           required
                         >
                       </div>
@@ -404,7 +347,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                           type="email"
                           id="ref1Email"
                           name="ref1Email"
-                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                           required
                         >
                       </div>
@@ -421,7 +364,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                           type="text"
                           id="ref2Name"
                           name="ref2Name"
-                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                           required
                         >
                       </div>
@@ -432,7 +375,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                           type="text"
                           id="ref2Relationship"
                           name="ref2Relationship"
-                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                           required
                         >
                       </div>
@@ -444,7 +387,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                           type="tel"
                           id="ref2Phone"
                           name="ref2Phone"
-                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                           required
                         >
                       </div>
@@ -455,7 +398,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                           type="email"
                           id="ref2Email"
                           name="ref2Email"
-                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                          class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                           required
                         >
                       </div>
@@ -466,7 +409,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
 
               <!-- 6. Payment Preferences -->
               <div>
-                <h3 class="text-xl font-bold text-gray-900 pb-2 mb-6 border-b border-gray-200">6. Payment Preferences</h3>
+                <h2 class="mb-6 border-b border-slate-200 pb-2 text-slate-900">6. Payment preferences</h2>
 
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-4">Preferred method of payment</label>
@@ -489,7 +432,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
 
               <!-- 7. Additional Comments or Questions -->
               <div>
-                <h3 class="text-xl font-bold text-gray-900 pb-2 mb-6 border-b border-gray-200">7. Additional Comments or Questions</h3>
+                <h2 class="mb-6 border-b border-slate-200 pb-2 text-slate-900">7. Additional comments or questions</h2>
 
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-2" for="additionalComments">Any additional comments or questions for the Visit Dzaleka team? <span class="font-normal text-slate-600">(optional)</span></label>
@@ -497,14 +440,14 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                     id="additionalComments"
                     name="additionalComments"
                     rows="4"
-                    class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                    class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                   ></textarea>
                 </div>
               </div>
 
               <!-- Consent & Signature -->
               <div>
-                <h3 class="text-xl font-bold text-gray-900 pb-2 mb-6 border-b border-gray-200">Consent & Signature</h3>
+                <h2 class="mb-6 border-b border-slate-200 pb-2 text-slate-900">Consent and signature</h2>
 
                 <div class="space-y-4">
                   <label class="flex items-start">
@@ -538,7 +481,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                         type="text"
                         id="digitalSignature"
                         name="digitalSignature"
-                        class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                        class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                         required
                       >
                     </div>
@@ -549,7 +492,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                         type="date"
                         id="signatureDate"
                         name="signatureDate"
-                        class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all"
+                        class="w-full px-4 py-3 rounded border border-gray-300 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors"
                         required
                       >
                     </div>
@@ -563,7 +506,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
                   type="submit"
                   class="min-h-[44px] w-full md:w-auto px-8 py-4 bg-primary-900 hover:bg-primary-800 text-white font-medium rounded transition-colors flex items-center justify-center group"
                 >
-                  <span>Submit Registration</span>
+                  <span>Submit registration</span>
                   <svg class="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                   </svg>
@@ -571,12 +514,10 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
               </div>
             </form>
           </div>
-        </div>
-      </div>
     </section>
 
     <!-- Guide Benefits Section -->
-    <section class="py-16 bg-gray-50">
+    <section class="py-8 sm:py-12 bg-slate-50">
       <div class="container mx-auto px-4">
         <div class="max-w-5xl mx-auto">
           <div class="text-center mb-16">
@@ -650,7 +591,7 @@ import { submissionFetch as fetch } from '../../utils/submissionFetch';
     </section>
 
     <!-- Application Process Section -->
-    <section class="py-16 bg-white">
+    <section class="py-8 sm:py-12 bg-white">
       <div class="container mx-auto px-4">
         <div class="max-w-4xl mx-auto">
           <div class="text-center mb-16">

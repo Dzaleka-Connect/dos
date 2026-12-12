@@ -77,7 +77,7 @@ before presenting a listing as confirmed.
 - [MCP server card](${SITE_URL}/.well-known/mcp): Model Context Protocol discovery document
 - [Agent skills index](${SITE_URL}/.well-known/agent-skills/index.json): installable agent skills
 - [Agent access guide](${SITE_URL}/docs/agent-access-guide): how agents should use this site
-- [DZDK CLI](${SITE_URL}/docs/dzdk-cli): command-line client, \`pip install dzdk\`
+- [DZDK CLI](${SITE_URL}/docs/dzdk-cli): read-only terminal app and CLI for Python 3.9+, \`uv tool install dzdk\` or \`pip install dzdk\` in a virtual environment. Use \`--json\` with list and get commands.
 
 ## Primary content
 

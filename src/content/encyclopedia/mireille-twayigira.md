@@ -15,6 +15,7 @@ status: "reviewed"
 datePublished: 2026-07-13
 lastReviewed: 2026-07-13
 sameAs:
+  - "https://www.wikidata.org/wiki/Q140077734"
   - "https://berkleycenter.georgetown.edu/people/mireille-twayigira"
 facts:
   - label: "Known for"

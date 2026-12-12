@@ -78,7 +78,7 @@ export function encyclopediaJsonLd(entry: CollectionEntry<'encyclopedia'>) {
     '@id': `${url}#entity`,
     url: data.officialWebsite || url,
     mainEntityOfPage: url,
-    name: data.title,
+    name: data.entityName || data.title,
     alternateName: data.aliases,
     description: data.summary,
     image: data.image ? (data.image.startsWith('http') ? data.image : `https://services.dzaleka.com${data.image}`) : undefined,
@@ -109,7 +109,7 @@ export function encyclopediaJsonLd(entry: CollectionEntry<'encyclopedia'>) {
       actor: data.film?.featuredPeople?.map((name) => ({ '@type': 'Person', name })),
       locationCreated: { '@id': `${ENCYCLOPEDIA_URL}/dzaleka-refugee-camp#entity` },
     } : {}),
-    ...(data.entryType === 'book' ? {
+    ...(type === 'Book' ? {
       author: data.book?.authors.map((name) => ({ '@type': 'Person', name })),
       contributor: data.book?.contributors?.map((contributor) => ({
         '@type': 'Person',

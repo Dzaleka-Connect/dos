@@ -1,41 +1,33 @@
 ---
 title: "Refugees' Livelihood Strategies in Long-term Encampment (Thesis)"
 sortName: "Refugees' Livelihood Strategies in Long-term Encampment (Thesis)"
-summary: "A 2022 Erasmus University Rotterdam master's thesis investigating how refugees navigate structural barriers to sustain livelihoods and build social capital under protracted encampment at Dzaleka."
 category: "History"
 entryType: "book"
-schemaType: "Article"
-lastReviewed: 2026-07-22
-datePublished: 2022-06-15
 image: "/images/encyclopedia/commercial-road.jpg"
 imageAlt: "A busy commercial road with pedestrians, bicycles and motorcycles in Dzaleka"
 imageCaption: "Trade and transport activity on a commercial road inside Dzaleka. Context photograph for this research entry."
 imageCredit: "Dzaleka Online Services archive"
+summary: "Lea Maria Liekefedt’s 2022 study examines how relationships shape the ways people make a living in Dzaleka."
+schemaType: "Thesis"
+datePublished: 2026-07-23
+lastReviewed: 2026-12-12
+corrections:
+  - date: 2026-12-12
+    text: "Identified Lea Maria Liekefedt as the author and replaced the incorrect repository link."
 facts:
   - label: "Author"
-    value: "Academic Research Team"
+    value: "Lea Maria Liekefedt"
   - label: "Institution"
-    value: "Erasmus University Rotterdam (Netherlands)"
-  - label: "Year"
-    value: "2022"
-  - label: "Degree"
-    value: "Master of Arts in Development Studies"
-  - label: "Focus"
-    value: "Livelihood strategies, social capital, structural barriers"
-  - label: "Fieldwork Location"
-    value: "Dzaleka Refugee Camp, Dowa District, Malawi"
+    value: "International Institute of Social Studies, Erasmus University Rotterdam"
+  - label: "Date"
+    value: "16 December 2022"
 sameAs:
-  - "https://hdl.handle.net/2105/eur.thesis.2022"
+  - "https://thesis.eur.nl/pub/65390/"
 sources:
-  - title: "Refugees' Livelihood Strategies in a Setting of Long-term Encampment: The Case of Dzaleka Refugee Camp in Malawi"
-    url: "https://eur.nl"
-    publisher: "Erasmus University Rotterdam Thesis Repository"
-    date: "2022"
-    note: "Master's thesis examining social networks and economic self-reliance in Dzaleka."
-  - title: "UNHCR Malawi Operational Report 2022"
-    url: "https://www.unhcr.org/malawi.html"
-    publisher: "UNHCR"
-    date: "2022"
+  - title: "Refugees’ livelihood strategies in a setting of long-term encampment"
+    publisher: "Erasmus University Rotterdam"
+    url: "https://thesis.eur.nl/pub/65390/"
+    date: "16 December 2022"
 relatedEntries:
   - "livelihoods-and-local-economy"
   - "refugee-led-organisations"
@@ -43,28 +35,10 @@ relatedEntries:
   - "dzaleka-refugee-camp"
 ---
 
-***Refugees' Livelihood Strategies in a Setting of Long-term Encampment: The Case of Dzaleka Refugee Camp in Malawi*** is a 2022 academic master's thesis published by **Erasmus University Rotterdam**. The research offers a critical empirical examination of how long-term camp residents adapt, survive, and build economic agency despite severe legal restrictions on formal employment, business ownership, and land tenure under Malawi's 1989 Refugee Act.
+Lea Maria Liekefedt’s [study of livelihoods in Dzaleka](#source-1) examines how people support one another under Malawi’s encampment policy. It includes work and exchanges that take place outside formal markets.
 
-Drawing on extensive qualitative fieldwork inside Dzaleka, the study analyses the divergence between humanitarian policy narratives of "self-reliance" and the day-to-day realities of navigating chronic economic vulnerability.
+## Access to support
 
----
+Liekefedt found that personal relationships could help residents obtain support. Gender and ethnicity also shaped who could draw on these networks. The study questions whether programmes that expect households to become self-reliant account for these differences.
 
-## Key Research Findings
-
-### 1. Social Capital as Survival Infrastructure
-The thesis documents that access to financial capital in Dzaleka is heavily reliant on informal social infrastructure rather than institutional credit. Residents rely on:
-* **Peer Mutual-Aid Associations (*Ikirimba*)**: Rotating savings and credit associations organised along nationality, language, or sector lines.
-* **Transnational Remittances**: Financial support from diaspora family networks in South Africa, North America, and Europe.
-* **Inter-Household Resource Sharing**: Informal food and cash borrowing between long-term residents and newly arrived asylum seekers.
-
-### 2. Critique of Humanitarian "Self-Reliance"
-The author critically evaluates international humanitarian programs promoting "self-reliance," arguing that micro-grants and vocational training often fail to deliver sustainable independence when encampment laws restrict freedom of movement and right to work outside Dowa District.
-
-### 3. Informal Market Economy
-The study highlights how residents transform internal spaces within Dzaleka—such as the Katudza sector—into vibrant commercial nodes featuring tailoring shops, grocery stores, barber shops, mobile money transfers, and tech repair centers.
-
----
-
-## Academic & Policy Impact
-
-The thesis contributes to critical forced migration studies by underscoring that refugee agency cannot replace structural policy reform. It has been cited in literature on African encampment dynamics, refugee-led social capital, and Southern African refugee economics.
+For wider context, see [Livelihoods and the local economy](/encyclopedia/livelihoods-and-local-economy).

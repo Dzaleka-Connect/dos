@@ -1,4 +1,5 @@
 ---
+import { author, citations } from "../../utils/encyclopedia-citations";
 import { getNews } from '@dos/news';
 import { getCollection, getEntry, render } from "astro:content";
 import MainLayout from "../../layouts/MainLayout.astro";
@@ -125,6 +126,7 @@ const entityType =
       : configuredEntityType;
 const publishedDate = entry.data.datePublished || entry.data.lastReviewed;
 const reviewedDate = entry.data.lastReviewed.toLocaleDateString("en-GB", {
+  timeZone: "UTC",
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -132,16 +134,10 @@ const reviewedDate = entry.data.lastReviewed.toLocaleDateString("en-GB", {
 const wordCount = entry.body?.trim().split(/\s+/).filter(Boolean).length || 0;
 const readingMinutes = Math.max(1, Math.ceil(wordCount / 220));
 const correctionUrl = `/encyclopedia/submit-correction?entry=${encodeURIComponent(entry.id)}`;
-const pubYear = publishedDate.getFullYear();
-const apaCitation = `Dzaleka Online Services. (${pubYear}). ${entry.data.title}. Dzaleka Encyclopedia. ${canonical}`;
-const mlaCitation = `"${entry.data.title}." Dzaleka Encyclopedia, Dzaleka Online Services, ${pubYear}, ${canonical}.`;
-const bibtexCitation = `@misc{dzaleka_${entry.id.replace(/-/g, "_")},
-  title = {${entry.data.title}},
-  author = {{Dzaleka Online Services}},
-  year = {${pubYear}},
-  publisher = {Dzaleka Encyclopedia},
-  url = {${canonical}}
-};`;
+const { apa: apaCitation, mla: mlaCitation, bibtex: bibtexCitation, ris } =
+  citations(entry.id, entry.data.title, canonical, publishedDate);
+const wikidata = entry.data.sameAs?.find((url) => url.startsWith("https://www.wikidata.org/wiki/Q"));
+const policy = encyclopediaUrl + "/editorial-guidelines";
 const isPerson = entry.data.entryType === "person";
 const isFilm = entry.data.entryType === "film";
 const isBook = entry.data.entryType === "book";
@@ -190,14 +186,6 @@ const imageObjects = allImages.map((image, index) => ({
   representativeOfPage: index === 0,
 }));
 
-const isScholarly =
-  entry.id.includes("thesis") ||
-  entry.id.includes("mdhs") ||
-  entry.id.includes("survey") ||
-  entry.data.title.toLowerCase().includes("thesis") ||
-  entry.data.title.toLowerCase().includes("survey");
-const mainArticleType = isScholarly ? "ScholarlyArticle" : "Article";
-
 const factProperties = (entry.data.facts || []).map((fact) => ({
   "@type": "PropertyValue",
   name: fact.label,
@@ -207,18 +195,19 @@ const factProperties = (entry.data.facts || []).map((fact) => ({
 const mentionNodes = relatedEntries.map((rel) => ({
   "@type": "Thing",
   "@id": `https://services.dzaleka.com/encyclopedia/${rel.id}#entity`,
-  name: rel.data.title,
+  name: rel.data.entityName || rel.data.title,
+  sameAs: rel.data.sameAs,
   url: `https://services.dzaleka.com/encyclopedia/${rel.id}`,
 }));
 
 const entity: Record<string, unknown> = {
   "@type": entityType,
   "@id": `${canonical}#entity`,
-  name: entry.data.title,
+  name: entry.data.entityName || entry.data.title,
   alternateName: entry.data.aliases,
   description: entry.data.summary,
   url: entry.data.officialWebsite || canonical,
-  mainEntityOfPage: canonical,
+  subjectOf: { "@id": `${canonical}#article` },
   image: imageObjects.length
     ? imageObjects.map((image) => ({ "@id": image["@id"] }))
     : undefined,
@@ -306,7 +295,7 @@ if (entityType === "Book") {
 }
 
 const articleSchema: Record<string, unknown> = {
-  "@type": mainArticleType,
+  "@type": "Article",
   "@id": `${canonical}#article`,
   url: canonical,
   headline: entry.data.title,
@@ -328,7 +317,12 @@ const articleSchema: Record<string, unknown> = {
     ...(entry.data.aliases || []),
   ].join(", "),
   mainEntityOfPage: { "@id": canonical },
-  about: [{ "@id": `${canonical}#entity` }, { "@id": campEntityId }],
+  about: { "@id": `${canonical}#entity` },
+  correction: entry.data.corrections?.map(({ date, text }) => ({
+    "@type": "CorrectionComment",
+    text,
+    datePublished: date.toISOString(),
+  })),
   mentions: mentionNodes.length ? mentionNodes : undefined,
   isPartOf: { "@id": `${encyclopediaUrl}#collection` },
   author: {
@@ -342,6 +336,8 @@ const articleSchema: Record<string, unknown> = {
     "@id": "https://services.dzaleka.com/#organization",
     name: "Dzaleka Online Services",
     url: "https://services.dzaleka.com/",
+    publishingPrinciples: policy,
+    correctionsPolicy: policy + "#corrections",
     logo: {
       "@type": "ImageObject",
       url: "https://services.dzaleka.com/images/dzaleka-digital-heritage.png",
@@ -355,10 +351,6 @@ const articleSchema: Record<string, unknown> = {
   })),
 };
 
-if (isScholarly) {
-  articleSchema.genre = "Academic Research";
-}
-
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -370,7 +362,8 @@ const structuredData = {
       description: entry.data.summary,
       isPartOf: { "@id": "https://services.dzaleka.com/#website" },
       breadcrumb: { "@id": `${canonical}#breadcrumb` },
-      mainEntity: { "@id": `${canonical}#entity` },
+      mainEntity: { "@id": `${canonical}#article` },
+      lastReviewed: entry.data.lastReviewed.toISOString().slice(0, 10),
       primaryImageOfPage: imageObjects[0]
         ? { "@id": imageObjects[0]["@id"] }
         : undefined,
@@ -388,10 +381,7 @@ const structuredData = {
             "@id": campEntityId,
             name: "Dzaleka Refugee Camp",
             url: `${encyclopediaUrl}/dzaleka-refugee-camp`,
-            sameAs: [
-              "https://www.wikidata.org/wiki/Q135224742",
-              "https://en.wikipedia.org/wiki/Dzaleka_Refugee_Camp",
-            ],
+            sameAs: allEntries.find(({ id }) => id === "dzaleka-refugee-camp")?.data.sameAs,
           },
         ]),
     {
@@ -451,6 +441,13 @@ const structuredData = {
     },
   }}
 >
+  <Fragment slot="head">
+    <meta name="citation_title" content={entry.data.title} />
+    <meta name="citation_author" content={author} />
+    <meta name="citation_publication_date" content={publishedDate.toISOString().slice(0, 10).replaceAll("-", "/")} />
+    <meta name="citation_publisher" content={author} />
+    <meta name="citation_public_url" content={canonical} />
+  </Fragment>
   <article class="bg-white">
     <header class="border-b border-slate-200 bg-slate-50">
       <div class="mx-auto max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
@@ -485,14 +482,15 @@ const structuredData = {
               {entry.data.summary}
             </p>
             <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
-              <p>{readingMinutes} min read</p>
+              <p>By <a href="/encyclopedia/about#model-heading" class="underline underline-offset-4">{author}</a></p>
+              <p>Published <time datetime={publishedDate.toISOString()}>{publishedDate.toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}</time></p>
               <p>
                 Reviewed{" "}
                 <time datetime={entry.data.lastReviewed.toISOString()}>
                   {reviewedDate}
                 </time>
               </p>
-              {isScholarly && <p>Academic research</p>}
+              <p>{readingMinutes} min read</p>
               {entry.data.status === "developing" && (
                 <p class="text-amber-800">Developing entry</p>
               )}
@@ -685,16 +683,25 @@ const structuredData = {
           class="mt-12 border-t border-slate-200 pt-8"
           aria-labelledby="sources-heading"
         >
-          <p class="text-sm font-semibold text-slate-500">References</p>
+
           <h2
             id="sources-heading"
             class="mt-2 text-2xl font-semibold text-slate-950"
           >
             Sources
           </h2>
+          <p class="mt-3 text-sm leading-6 text-slate-600">
+            <a href="/encyclopedia/editorial-guidelines" class="underline underline-offset-4">How we review sources and corrections</a>
+            {wikidata && <span> · <a class="underline underline-offset-4" href={wikidata}>Wikidata {wikidata.split("/").pop()}</a></span>}
+          </p>
+          {entry.data.corrections?.map(({ date, text }) => (
+            <p class="mt-5 border-l-2 border-slate-300 pl-4 text-sm leading-6">
+              <strong>Correction, <time datetime={date.toISOString()}>{date.toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}</time>.</strong> {text}
+            </p>
+          ))}
           <ol class="mt-6 space-y-5">
             {entry.data.sources.map((source, index) => (
-              <li class="grid grid-cols-[2rem_minmax(0,1fr)] gap-3 text-sm leading-6">
+              <li id={`source-${index + 1}`} class="grid scroll-mt-48 grid-cols-[2rem_minmax(0,1fr)] gap-3 text-sm leading-6 target:bg-amber-50">
                 <span class="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-500">
                   {index + 1}
                 </span>
@@ -911,6 +918,10 @@ const structuredData = {
       </button>
     </div>
     <div class="p-6 space-y-5">
+      <div class="flex flex-wrap gap-x-5 text-sm font-semibold text-primary-800 underline-offset-4">
+        <a class="inline-flex min-h-[44px] items-center underline" href={`data:application/x-research-info-systems;charset=utf-8,${encodeURIComponent(ris)}`} download={`${entry.id}.ris`}>Download RIS</a>
+        <a class="inline-flex min-h-[44px] items-center underline" href={`data:application/x-bibtex;charset=utf-8,${encodeURIComponent(bibtexCitation)}`} download={`${entry.id}.bib`}>Download BibTeX</a>
+      </div>
       <p
         id="citation-copy-status"
         class="text-sm text-slate-600"
@@ -965,17 +976,18 @@ const structuredData = {
         </div>
         <pre
           id="bibtex-text"
-          class="mt-1.5 rounded border border-slate-200 bg-slate-900 p-3 text-sm leading-5 text-slate-100 overflow-x-auto select-all [overflow-wrap:anywhere]"
+          class="mt-1.5 rounded border border-slate-200 bg-slate-900 p-3 text-sm leading-5 text-slate-100 whitespace-pre-wrap select-all [overflow-wrap:anywhere]"
         >{bibtexCitation}</pre>
       </div>
     </div>
     <div class="border-t border-slate-200 bg-slate-50 px-6 py-3 flex items-center justify-between text-sm">
+      <a class="underline underline-offset-4" href="/encyclopedia/editorial-guidelines#citing">Citation guide</a>
       <a
         href={`/api/encyclopedia/${entry.id}?format=jsonld`}
         rel="noopener noreferrer"
         class="font-semibold text-primary-700 hover:underline flex items-center gap-1"
       >
-        <span>View raw JSON-LD schema</span>
+        <span>View entity data</span>
         <span aria-hidden="true">↗</span>
       </a>
     </div>

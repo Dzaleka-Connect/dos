@@ -113,6 +113,7 @@ export async function GET() {
     { name: 'courses', buildPath: (entry) => `/e-learning/courses/${entry.id}`, lastmod: (entry) => entry.data.lastUpdated || entry.data.datePublished },
     { name: 'dancers', buildPath: (entry) => `/dancers/${entry.id}` },
     { name: 'docs', buildPath: (entry) => `/docs/${entry.id}`, lastmod: (entry) => entry.data.lastUpdated },
+    { name: 'encyclopedia', buildPath: (entry) => `/encyclopedia/${entry.id}`, lastmod: (entry) => entry.data.lastReviewed },
     { name: 'events', buildPath: (entry) => `/events/${entry.id}`, lastmod: (entry) => entry.data.endDate || entry.data.date },
     { name: 'inspirational-stories', buildPath: (entry) => `/inspirational-stories/${entry.id}`, lastmod: (entry) => entry.data.date },
     { name: 'jobs', buildPath: (entry) => `/jobs/${entry.id}`, lastmod: (entry) => entry.data.posted || entry.data.deadline },

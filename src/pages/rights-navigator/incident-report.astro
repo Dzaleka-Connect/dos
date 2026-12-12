@@ -1,4 +1,5 @@
 ---
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
 import '../../styles/patterns.css';
 
@@ -39,49 +40,17 @@ const schema = {
     image: "/images/Refugees-at-Dzaleka-Camp-Nov-2021.jpg"
   }}
 >
-  <div class="min-h-screen bg-gray-50">
-
-    <!-- Hero / Context Section - Matching Index Style -->
-    <div class="bg-gray-900 border-b border-gray-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
-
-        <!-- Back Navigation -->
-        <div class="mb-8">
-            <a href="/rights-navigator" class="inline-flex items-center text-sm font-medium text-gray-400 hover:text-white transition group">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 transform group-hover:-translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-                Back to Dashboard
-            </a>
-        </div>
-
-        <div class="text-center">
-            <span class="inline-block py-1 rounded-full bg-gray-800 border border-gray-700 text-white px-4 text-sm font-semibold tracking-wide uppercase mb-4">
-              Rights Monitoring System
-            </span>
-            <h1 class="text-4xl md:text-5xl font-bold font-heading text-white mb-6 tracking-tight">
-              Tracking injustice and <span class="text-white">demanding accountability</span>
-            </h1>
-            <p class="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
-              In 2023, Inua Advocacy recorded <span class="font-bold text-white">563 complaints</span> from the refugee population. Your reports help us identify trends and advocate for better protection.
-            </p>
-
-            <div class="mt-8 flex justify-center gap-4">
-                 <a href="/rights-navigator/report" class="min-h-[44px] inline-flex items-center px-6 py-3 border border-gray-200 text-base font-medium rounded-full text-gray-900 bg-white hover:bg-gray-100 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    Report an Incident
-                  </a>
-            </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <CollectionHeader
+    title="Incident reports"
+    description="In 2023, Inua Advocacy recorded 563 complaints from refugees. Your reports help identify trends and support advocacy for better protection."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Rights Navigator', href: '/rights-navigator' }, { label: 'Incident reports' }]}
+    action={{ href: '/rights-navigator/report', label: 'Report an incident' }}
+  />
+  <div class="bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
       <!-- Key Statistics Grid - Matching Index Card Style -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
         <!-- Card 1 -->
         <div class="bg-white rounded border border-gray-200 p-6">
           <div class="flex items-center justify-between mb-4">

@@ -1,7 +1,7 @@
 ---
+import CollectionHeader from '../components/ui/CollectionHeader.astro';
 import MainLayout from '../layouts/MainLayout.astro';
 import Faq from '../components/Faq.astro';
-import Breadcrumb from '../components/ui/Breadcrumb.astro';
 
 const supportCategories = [
   {
@@ -48,33 +48,15 @@ const quickLinks = [
 
 <MainLayout title="Support">
   <div>
-    <!-- Hero Section -->
-    <div class="bg-slate-900 text-white">
-      <div class="container mx-auto px-4 pt-8 pb-16">
-        <!-- Breadcrumb -->
-        <div class="mb-8">
-          <Breadcrumb
-            light={true}
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'Support' }
-            ]}
-          />
-        </div>
-
-        <div class="max-w-3xl mx-auto text-center">
-          <h1 class="text-3xl font-bold mb-4 sm:text-4xl">Support and site help</h1>
-          <p class="text-lg text-white sm:text-xl">
-            Report a problem, ask for a correction, or get routed to the right page
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <div class="container mx-auto px-4 py-12">
+  <CollectionHeader
+    title="Support and site help"
+    description="Report a problem, request a correction or get help finding a page."
+    compact
+  />
+    <div class="container mx-auto px-4 py-8">
       <div class="max-w-5xl mx-auto">
         <!-- Support Categories -->
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-16">
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
           {supportCategories.map(category => (
             <div class="min-w-0 rounded border border-gray-100 bg-white p-6 transition-shadow duration-200">
               <h2 class="text-xl font-bold text-gray-900 mb-2 break-words">{category.title}</h2>
@@ -84,7 +66,7 @@ const quickLinks = [
         </div>
 
         <!-- Quick Links -->
-        <div class="mb-16">
+        <div class="mb-8">
           <h2 class="text-2xl font-bold text-gray-900 mb-8">Quick links</h2>
           <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {quickLinks.map(link => (
@@ -102,7 +84,7 @@ const quickLinks = [
         </div>
 
         <!-- FAQ Section -->
-        <section class="mb-16">
+        <section class="mb-8">
           <h2 class="text-2xl font-bold text-gray-900 mb-8">Frequently asked questions</h2>
           <Faq />
         </section>
@@ -213,7 +195,7 @@ const quickLinks = [
               <button
                 type="submit"
                 id="submitButton"
-                class="min-h-[44px] inline-flex w-full items-center justify-center px-6 py-3 border border-transparent rounded text-base font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:w-auto"
+                class="min-h-[44px] inline-flex w-full items-center justify-center px-6 py-3 border border-transparent rounded text-base font-medium text-white bg-primary-900 hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 sm:w-auto"
               >
                 <span id="submitText">Send Message</span>
                 <svg

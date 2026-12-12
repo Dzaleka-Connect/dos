@@ -5,7 +5,8 @@ summary: "The education, livelihoods, psychosocial, pastoral, and basic-needs pr
 category: "Institution"
 entryType: "organization"
 schemaType: "NGO"
-aliases: ["JRS Malawi", "JRS"]
+aliases: ["Jesuit Refugee Service", "JRS"]
+entityName: "Jesuit Refugee Service"
 image: "/images/sites/umodzi-katubza-primary-school-1.jpg"
 imageAlt: "Umodzi Katubza Primary School near Dzaleka"
 imageCaption: "JRS has supported education from early childhood through post-secondary study in Dzaleka."
@@ -15,7 +16,7 @@ datePublished: 2026-07-13
 lastReviewed: 2026-07-13
 officialWebsite: "https://jrs.net/en/country/malawi/"
 sameAs:
-  - "https://jrs.net/en/country/malawi/"
+  - "https://www.wikidata.org/wiki/Q3480458"
 facts:
   - label: "Organisation"
     value: "Jesuit Refugee Service"

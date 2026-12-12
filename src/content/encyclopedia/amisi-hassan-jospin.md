@@ -19,9 +19,6 @@ facts:
     value: "Artificial intelligence, African language datasets, software engineering"
   - label: "Location"
     value: "Dzaleka Refugee Camp / Lilongwe, Malawi"
-sameAs:
-  - "https://rexplore.ai"
-  - "https://dzalekaconnect.com/portfolio/adai-circle/"
 sources:
   - title: "Rexplore Research Labs Team Overview"
     publisher: "Rexplore Research Labs"

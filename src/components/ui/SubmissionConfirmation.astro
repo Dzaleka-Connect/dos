@@ -1,0 +1,30 @@
+---
+interface Props {
+  title: string;
+  message: string;
+  nextSteps?: string[];
+  cta: { href: string; text: string };
+  secondary?: { href: string; text: string };
+}
+const { title, message, nextSteps = [], cta, secondary } = Astro.props;
+---
+<div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+  <div class="border-t-4 border-green-700 bg-green-50 p-5 sm:p-8">
+    <p class="mb-3 text-sm font-semibold text-green-800">Dzaleka Online Services</p>
+    <h1 id="thank-you-title" class="text-slate-900">{title}</h1>
+    <p id="thank-you-message" class="mt-4 text-base leading-7 text-slate-700">{message}</p>
+  </div>
+  {nextSteps.length > 0 && (
+    <section class="mt-8" aria-labelledby="next-steps-heading">
+      <h2 id="next-steps-heading" class="text-slate-900">What happens next</h2>
+      <ul id="next-steps-list" class="mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-slate-700">
+        {nextSteps.map(step => <li>{step}</li>)}
+      </ul>
+    </section>
+  )}
+  <slot />
+  <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+    <a id="thank-you-cta" href={cta.href} class="inline-flex min-h-11 items-center rounded bg-primary-900 px-5 py-3 text-sm font-medium text-white hover:bg-primary-800">{cta.text}</a>
+    {secondary && <a href={secondary.href} class="inline-flex min-h-11 items-center font-medium text-primary-800 underline underline-offset-4 hover:decoration-2">{secondary.text}</a>}
+  </div>
+</div>

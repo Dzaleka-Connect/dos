@@ -1,5 +1,5 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
 import { getCollection } from 'astro:content';
 
@@ -20,42 +20,17 @@ const description = "Book performances from talented dancers and dance groups fr
 ---
 
 <MainLayout title={title} description={description}>
-    <!-- Hero Section -->
-    <section class="border-b border-gray-200 bg-white mb-12">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 text-center">
-        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
-          Book a performance
-        </h1>
-        <p class="text-xl text-gray-600 max-w-3xl mx-auto mb-8 leading-relaxed">
-          Connect with talented dancers and dance groups from Dzaleka for your events, festivals, and special occasions.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-4 justify-center">
-          <a href="/dancers" class="min-h-[44px] inline-flex items-center px-6 py-3 bg-primary-900 text-white rounded hover:bg-primary-800 transition-colors font-medium">
-            Browse All Dancers
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-            </svg>
-          </a>
-          <a href="/contact" class="min-h-[44px] inline-flex items-center px-6 py-3 border-2 border-gray-900 text-slate-700 bg-white rounded hover:bg-slate-50 transition-colors font-medium">
-            Contact Us
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-          </a>
-        </div>
-      </div>
-    </section>
-
+  <CollectionHeader
+    title="Book a performance"
+    description="Contact dancers and dance groups in Dzaleka to arrange a performance or workshop."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Dancers', href: '/dancers' }, { label: 'Book a performance' }]}
+    action={{ href: '/dancers', label: 'Browse dancers' }}
+  />
     <!-- Booking Information -->
-    <section class="py-12 bg-white">
+    <section class="py-8 bg-white">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl font-bold text-gray-900 mb-4">How to book</h2>
-          <p class="text-lg text-gray-600 max-w-3xl mx-auto">
-            Contact the dancers directly using the information provided below. Most dancers are available for performances, workshops, and special events.
-          </p>
-        </div>
-
+        <h2 class="mb-4 text-slate-900">How to book</h2>
+        <p class="mb-6 text-base text-slate-700">Contact performers directly or <a class="text-primary-800 underline underline-offset-4" href="/contact">ask us for help</a>.</p>
         <div class="grid md:grid-cols-3 gap-6 mb-12">
           <div class="bg-white p-6 rounded border border-gray-100">
             <div class="w-12 h-12 bg-slate-100 rounded flex items-center justify-center mb-4">
@@ -97,7 +72,7 @@ const description = "Book performances from talented dancers and dance groups fr
 
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {danceGroups.map(group => (
-            <div class="bg-white rounded transition-all duration-200 border border-gray-100 hover:border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-white rounded transition-colors border border-gray-100 hover:border-slate-200 overflow-hidden flex flex-col">
               <div class="relative h-48 overflow-hidden bg-gray-100">
                 {group.data.image ? (
                   <img
@@ -190,7 +165,7 @@ const description = "Book performances from talented dancers and dance groups fr
 
         <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {individualDancers.map(dancer => (
-            <div class="bg-white rounded transition-all duration-200 border border-gray-100 hover:border-slate-200 overflow-hidden flex flex-col">
+            <div class="bg-white rounded transition-colors border border-gray-100 hover:border-slate-200 overflow-hidden flex flex-col">
               <div class="relative h-48 overflow-hidden bg-gray-100">
                 {dancer.data.image ? (
                   <img

@@ -841,7 +841,12 @@ const encyclopediaSchema = z.object({
   status: z.enum(['reviewed', 'developing']).default('reviewed'),
   datePublished: z.coerce.date().optional(),
   lastReviewed: z.coerce.date(),
-  schemaType: z.enum(['Place', 'Organization', 'NGO', 'Person', 'Event', 'Movie', 'Book', 'RadioStation', 'EducationalOrganization', 'MedicalOrganization', 'Article']).optional(),
+  entityName: z.string().min(1).optional(),
+  corrections: z.array(z.object({
+    date: z.coerce.date(),
+    text: z.string().min(1),
+  })).optional(),
+  schemaType: z.enum(['Thesis', 'RadioEpisode', 'Place', 'Organization', 'NGO', 'Person', 'Event', 'Movie', 'Book', 'RadioStation', 'EducationalOrganization', 'MedicalOrganization', 'Article']).optional(),
   film: z.object({
     status: z.enum(['development', 'production', 'post-production', 'released']),
     releaseDate: z.string().optional(),

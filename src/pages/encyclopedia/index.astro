@@ -123,7 +123,9 @@ const structuredData = {
       url: canonical,
       name: "Dzaleka Encyclopedia topics",
       description,
-      hasDefinedTerm: entries.map((entry) => ({
+      hasDefinedTerm: entries.filter(({ data }) =>
+        data.schemaType === "Article" || (!data.schemaType && data.entryType === "topic")
+      ).map((entry) => ({
         "@id": `${canonical}/${entry.id}#entity`,
         name: entry.data.title,
       })),
@@ -637,6 +639,12 @@ const structuredData = {
               class="inline-flex min-h-[44px] items-center text-sm text-primary-800 underline underline-offset-4"
             >
               Editorial guidance
+            </a>
+            <a href="/encyclopedia/editorial-guidelines#citing" class="inline-flex min-h-[44px] items-center text-sm text-primary-800 underline underline-offset-4">
+              Citation guide
+            </a>
+            <a href="/app" class="inline-flex min-h-[44px] items-center text-sm text-primary-800 underline underline-offset-4">
+              Read in the app
             </a>
           </div>
         </article>

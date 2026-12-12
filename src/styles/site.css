@@ -1,5 +1,6 @@
 /* Shared public-service typography and layout across every site page. */
 .site-shell {
+  -webkit-font-smoothing: antialiased;
   --site-heading: #0c4a6e;
   --site-link: #075985;
   font-family: 'Manrope', system-ui, sans-serif;
@@ -7,12 +8,20 @@
   line-height: 1.6;
 }
 
+.site-shell main :is(h1, h2, h3) {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.site-shell main p {
+  text-wrap: pretty;
+}
+
 .site-shell h1 {
   font-size: clamp(1.875rem, 3.5vw, 2.5rem);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: normal;
-  overflow-wrap: break-word;
 }
 
 .site-shell h2 {
@@ -61,6 +70,10 @@
 .site-shell .prose :is(h1, h2, h3, h4) {
   margin-top: 1.75em;
   margin-bottom: 0.6em;
+}
+
+.site-shell .prose > :first-child {
+  margin-top: 0;
 }
 
 .site-shell .prose a {

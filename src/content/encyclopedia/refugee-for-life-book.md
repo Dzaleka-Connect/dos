@@ -13,8 +13,6 @@ status: "reviewed"
 datePublished: 2026-07-13
 lastReviewed: 2026-07-13
 officialWebsite: "https://inuaadvocacy.org/home/story/"
-sameAs:
-  - "https://inuaadvocacy.org/home/story/"
 book:
   authors: ["Innocent Magambi"]
   contributors:

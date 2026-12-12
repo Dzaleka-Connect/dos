@@ -1,4 +1,5 @@
 ---
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
 
 const pageTitle = "Visitor Guidelines | Dzaleka Refugee Camp";
@@ -25,7 +26,6 @@ const seo = {
 const guidelines = [
   {
     category: "Cultural Sensitivity",
-    icon: "🤝",
     items: [
       "Always ask permission before taking photographs of people",
       "Respect personal space and privacy",
@@ -36,7 +36,6 @@ const guidelines = [
   },
   {
     category: "Dress Code",
-    icon: "👕",
     items: [
       "Wear modest, culturally appropriate clothing",
       "Comfortable walking shoes are essential",
@@ -47,7 +46,6 @@ const guidelines = [
   },
   {
     category: "Photography & Media",
-    icon: "📸",
     items: [
       "Always obtain explicit permission before photographing individuals",
       "No photos of government or security facilities",
@@ -58,7 +56,6 @@ const guidelines = [
   },
   {
     category: "Health & Safety",
-    icon: "🏥",
     items: [
       "Bring sufficient water and stay hydrated",
       "Use sunscreen and insect repellent",
@@ -73,22 +70,18 @@ const practicalTips = [
   {
     title: "Documentation",
     description: "Bring valid identification and any required permits",
-    icon: "📄"
   },
   {
     title: "Timing",
     description: "Arrive 15 minutes before your scheduled tour",
-    icon: "⏰"
   },
   {
     title: "Communication",
     description: "Save important contact numbers including your guide's",
-    icon: "📱"
   },
   {
     title: "Payments",
     description: "Bring local currency for any purchases or donations",
-    icon: "💳"
   }
 ];
 
@@ -290,60 +283,18 @@ const structuredData = {
 <MainLayout title={seo.title} description={seo.description} openGraph={seo.openGraph} twitter={seo.twitter}>
   <script type="application/ld+json" set:html={JSON.stringify(structuredData, null, 2)} />
 
-  <div class="min-h-screen bg-gray-50">
-    {/* Hero Section */}
-    <div class="border-b border-gray-200 bg-white py-12 lg:py-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-10">
-          <div class="inline-flex items-center space-x-2 bg-slate-100 border border-slate-200 rounded-full px-4 py-2 mb-6">
-            <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-            </svg>
-            <span class="text-sm font-medium text-slate-700">Essential Information</span>
-          </div>
-          <h1 class="text-4xl md:text-5xl font-bold mb-4 text-gray-900">Visitor Guidelines</h1>
-          <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-            Essential information to ensure a respectful and meaningful visit to Dzaleka Refugee Camp
-          </p>
-        </div>
-
-        {/* Quick Guidelines Icons */}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto">
-          <div class="bg-slate-50 border border-slate-200 rounded p-3 text-center text-slate-800">
-            <div class="text-2xl mb-1">🤝</div>
-            <div class="text-xs font-medium">Cultural Sensitivity</div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded p-3 text-center text-slate-800">
-            <div class="text-2xl mb-1">📸</div>
-            <div class="text-xs font-medium">Photography Rules</div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded p-3 text-center text-slate-800">
-            <div class="text-2xl mb-1">👕</div>
-            <div class="text-xs font-medium">Dress Code</div>
-          </div>
-          <div class="bg-slate-50 border border-slate-200 rounded p-3 text-center text-slate-800">
-            <div class="text-2xl mb-1">🏥</div>
-            <div class="text-xs font-medium">Health & Safety</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {/* Main Content */}
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Introduction */}
-      <div class="max-w-3xl mx-auto text-center mb-16">
-        <p class="text-lg text-gray-700 leading-relaxed">
-          Welcome to Dzaleka Refugee Camp. These guidelines are designed to help you have a respectful and meaningful visit while ensuring the comfort and privacy of our community members.
-        </p>
-      </div>
-
+  <CollectionHeader
+    title="Visitor guidelines"
+    description="How to prepare for your visit and respect the privacy and customs of people in Dzaleka."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Visit Dzaleka', href: '/visit' }, { label: 'Visitor guidelines' }]}
+  />
+  <div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Guidelines Grid */}
-      <div class="grid md:grid-cols-2 gap-8 mb-16">
+      <div class="grid md:grid-cols-2 gap-8 mb-10">
         {guidelines.map(section => (
-          <div class="bg-white rounded p-5 sm:p-8 transition-all duration-300">
+          <div class="border-t border-slate-200 pt-5">
             <div class="flex items-center gap-4 mb-6">
-              <span class="text-4xl">{section.icon}</span>
               <h2 class="text-2xl font-bold text-gray-900">{section.category}</h2>
             </div>
             <ul class="space-y-4">
@@ -360,13 +311,12 @@ const structuredData = {
         ))}
       </div>
 
-      {/* Practical Tips */}
-      <div class="mb-16">
-        <h2 class="text-3xl font-bold text-center mb-12">Practical Tips</h2>
+      {/* Practical tips */}
+      <div class="mb-10">
+        <h2 class="text-slate-900 mb-5">Practical tips</h2>
         <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-8">
           {practicalTips.map(tip => (
-            <div class="bg-white rounded p-6 text-center transition-all duration-300">
-              <span class="text-4xl mb-4 block">{tip.icon}</span>
+            <div class="border-t border-slate-200 pt-4">
               <h3 class="font-bold text-gray-900 mb-2">{tip.title}</h3>
               <p class="text-gray-600 text-sm">{tip.description}</p>
             </div>
@@ -375,7 +325,7 @@ const structuredData = {
       </div>
 
       {/* Dos and Don'ts */}
-      <div class="grid md:grid-cols-2 gap-8 mb-16">
+      <div class="grid md:grid-cols-2 gap-8 mb-10">
         <div class="bg-white rounded p-5 sm:p-8 border-t-4 border-green-500">
           <h2 class="text-2xl font-bold text-gray-900 mb-6 flex items-center">
             <svg class="w-6 h-6 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

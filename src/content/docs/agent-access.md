@@ -3,7 +3,7 @@ title: Dzaleka Online Services agent access and MCP
 slug: agent-access-guide
 description: Builder guide for discovering the public API, connecting over MCP, requesting markdown, loading agent skills, and using browser tools
 section: developers
-lastUpdated: 2026-08-25
+lastUpdated: 2026-12-12
 ---
 If you are building a search client, assistant, integration, or browser agent on top of Dzaleka Online Services, start here.
 
@@ -83,8 +83,7 @@ Choose this path when a browser-based agent should interact with the live site t
 
 ### Use the CLI when you are working from a terminal or a script
 
-Install it with `pip install dzdk` and run `dzdk health` to check the API. See
-[DZDK CLI](/docs/dzdk-cli) for the command list.
+Install the [DZDK CLI](/docs/dzdk-cli) with `uv tool install dzdk` using Python 3.9 or later. Run `dzdk` to browse the terminal app, `dzdk mcp` for MCP setup instructions or `dzdk jobs list --status open --json` for structured output in a script.
 
 ## Public API quick start
 

@@ -1,4 +1,5 @@
 ---
+import FormHeader from '../../../components/ui/FormHeader.astro';
 import MainLayout from '../../../layouts/MainLayout.astro';
 
 const pageTitle = "Submit a Course | Dzaleka E-Learning";
@@ -17,14 +18,10 @@ const categories = [
 ---
 
 <MainLayout title={pageTitle} description={description}>
-  <div class="min-h-screen bg-gray-50 py-16">
-    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="bg-white rounded border border-gray-200 p-8 md:p-10">
-        <div class="text-center mb-10">
-          <h1 class="text-3xl font-bold text-gray-900 mb-3">Submit a course</h1>
-          <p class="text-gray-600 max-w-lg mx-auto">Share your knowledge and help others learn. Your course will be reviewed by our team before publishing.</p>
-        </div>
-
+  <FormHeader title="Submit a course" description="Share your knowledge with the community. Our team reviews courses before publication." parent="Courses" href="/e-learning/courses" />
+  <div class="bg-white">
+    <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div class="rounded border border-slate-200 p-5 sm:p-8">
         <form id="courseForm" class="submission-form space-y-8">
           <!-- Course Title -->
           <div>
@@ -35,7 +32,7 @@ const categories = [
               id="title"
               name="title"
               required
-              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-colors"
             />
           </div>
 
@@ -48,7 +45,7 @@ const categories = [
                 id="author"
                 name="author"
                 required
-                class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+                class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-colors"
               />
             </div>
             <div>
@@ -58,7 +55,7 @@ const categories = [
                 id="authorEmail"
                 name="authorEmail"
                 required
-                class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+                class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-colors"
               />
             </div>
           </div>
@@ -72,7 +69,7 @@ const categories = [
               name="description"
               rows="3"
               required
-              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-colors"
             ></textarea>
           </div>
 
@@ -85,7 +82,7 @@ const categories = [
                   id="category"
                   name="category"
                   required
-                  class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent appearance-none transition-all"
+                  class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent appearance-none transition-colors"
                 >
                   <option value="">Select a category</option>
                   {categories.map(cat => (
@@ -106,7 +103,7 @@ const categories = [
                   id="level"
                   name="level"
                   required
-                  class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent appearance-none transition-all"
+                  class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent appearance-none transition-colors"
                 >
                   <option value="">Select level</option>
                   <option value="beginner">Beginner</option>
@@ -131,7 +128,7 @@ const categories = [
               id="duration"
               name="duration"
               required
-              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-colors"
             />
           </div>
 
@@ -144,7 +141,7 @@ const categories = [
               name="content"
               rows="12"
               required
-              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent font-mono text-sm transition-all"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent font-mono text-sm transition-colors"
               placeholder="## Course Overview
 
 Write an introduction to your course here...
@@ -179,7 +176,7 @@ Content for module 2...
               type="url"
               id="videoUrl"
               name="videoUrl"
-              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-colors"
             />
             <p class="text-xs text-gray-500 mt-1.5">YouTube embed URL for course intro video</p>
           </div>
@@ -192,7 +189,7 @@ Content for module 2...
               type="url"
               id="externalLink"
               name="externalLink"
-              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-colors"
             />
             <p class="text-xs text-gray-500 mt-1.5">Link to your course on an external platform</p>
           </div>
@@ -205,7 +202,7 @@ Content for module 2...
               type="text"
               id="tags"
               name="tags"
-              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-all"
+              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded focus:ring-2 focus:ring-slate-500 focus:border-transparent transition-colors"
             />
           </div>
 

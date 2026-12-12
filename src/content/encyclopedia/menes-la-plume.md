@@ -12,8 +12,6 @@ featured: true
 status: "reviewed"
 datePublished: 2026-07-13
 lastReviewed: 2026-07-13
-sameAs:
-  - "https://tumaini-festival.dzaleka.com/pages/about.html"
 facts:
   - label: "Known for"
     value: "Poetry, music, Tumaini Letu, Tumaini Festival"

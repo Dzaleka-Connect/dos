@@ -1,4 +1,5 @@
 ---
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
 import { getCollection } from 'astro:content';
 import '../../styles/patterns.css';
@@ -32,27 +33,15 @@ const schema = {
     image: "/images/dzaleka-hero.jpeg"
   }}
 >
-   <div class="min-h-screen bg-gray-50">
-
-    <!-- Hero Section: Cleaner, Lighter -->
-    <div class="bg-gray-900 border-b border-gray-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center">
-        <span class="inline-block py-1 rounded-full bg-gray-800 text-white border border-gray-700 px-4 text-sm font-semibold tracking-wide uppercase mb-4">
-          Rights Navigator
-        </span>
-        <h1 class="text-4xl md:text-5xl font-bold font-heading text-white mb-6 tracking-tight">
-          Know your rights
-        </h1>
-        <p class="text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed">
-          A practical guide to the Refugees Act, your constitutional rights, and finding legal aid in Dzaleka.
-        </p>
-      </div>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+   <CollectionHeader
+    title="Know your rights"
+    description="A practical guide to the Refugees Act, constitutional rights and legal aid in Dzaleka."
+  />
+  <div class="bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
       <!-- Search Bar -->
-      <div class="max-w-2xl mx-auto mb-16 relative">
+      <div class="max-w-2xl mb-8 relative">
         <label for="rights-search" class="sr-only">Search rights, legislation, and resources</label>
         <div class="relative">
           <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -63,14 +52,14 @@ const schema = {
           <input
             type="text"
             id="rights-search"
-            class="block w-full pl-10 pr-3 py-4 border border-gray-300 rounded-full leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-gray-900 focus:border-gray-900 sm:text-lg transition"
+            class="block w-full pl-10 pr-3 py-4 border border-slate-400 rounded leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-gray-900 focus:border-gray-900 sm:text-lg transition"
             placeholder="Search for 'work', 'movement', or 'legal aid'..."
           >
         </div>
       </div>
 
       <!-- Rights Reality Dashboard (Cards) - Simplified -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
         <!-- Card 1 -->
         <div class="bg-white rounded border border-gray-200 p-6">
           <div class="flex items-center justify-between mb-4">

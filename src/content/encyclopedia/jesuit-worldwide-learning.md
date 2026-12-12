@@ -5,6 +5,8 @@ category: "Education"
 entryType: "organization"
 schemaType: "EducationalOrganization"
 aliases: ["JWL", "Jesuit Worldwide Learning: Higher Education at the Margins"]
+sameAs:
+  - "https://www.wikidata.org/wiki/Q131849993"
 officialWebsite: "https://www.jwl.org"
 image: "/images/encyclopedia/jesuit-worldwide-learning.jpg"
 imageAlt: "Jesuit Worldwide Learning graduates in Malawi at a diploma ceremony"
@@ -25,6 +27,9 @@ facts:
     value: "Social work, education, or business"
 relatedEntries: ["jesuit-refugee-service", "education-in-dzaleka", "remy-gakwaya", "dzaleka-refugee-camp"]
 sources:
+  - title: "About Jesuit Worldwide Learning"
+    publisher: "Jesuit Worldwide Learning"
+    url: "https://jwl.org/about-us/"
   - title: "Regis awards diplomas to graduates in Kenya, Malawi"
     publisher: "Regis University"
     url: "https://www.regis.edu/news/2019/news-releases/07/regis-awards-diplomas-in-kenya-malawi"

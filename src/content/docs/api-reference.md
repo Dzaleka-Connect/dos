@@ -2,7 +2,7 @@
 title: Dzaleka Online Services API reference
 description: Endpoint reference for the Dzaleka Online Services public API, including discovery documents, the MCP server, and the DZDK CLI
 section: developers
-lastUpdated: 2026-08-25
+lastUpdated: 2026-12-12
 ---
 
 The public API exposes published collections, search, feeds, and selected action endpoints from Dzaleka Online Services.
@@ -206,7 +206,7 @@ The MCP Server Card describes that browser-side tool surface and is published at
 ## Related pages
 
 - [API Docs](/api-docs)
-- [DZDK CLI](/docs/dzdk-cli) - command-line client, `pip install dzdk`
+- [DZDK CLI](/docs/dzdk-cli) - terminal app, charts and JSON or CSV exports. Install with `uv tool install dzdk` using Python 3.9 or later.
 - [Agent Access](/docs/agent-access-guide)
 - [Platform Principles](/docs/platform-principles)
 - [Documentation Roadmap](/docs/documentation-roadmap)

@@ -1,4 +1,5 @@
 ---
+import CollectionHeader from '../../components/ui/CollectionHeader.astro';
 import MainLayout from '../../layouts/MainLayout.astro';
 import '../../styles/patterns.css';
 
@@ -22,27 +23,16 @@ const features = [
   title="About the Rights Navigator | Dzaleka"
   description="The mission of the Dzaleka Rights Navigator: Making the law clear and useful for refugees."
 >
-  <div class="min-h-screen bg-gray-50">
-
-    <!-- Hero Section -->
-    <div class="bg-white border-b border-gray-200">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 text-center">
-        <span class="inline-block py-1 px-3 rounded-full bg-gray-100 text-slate-900 text-sm font-semibold tracking-wide uppercase mb-4">
-          Our Mission
-        </span>
-        <h1 class="text-4xl md:text-5xl font-bold font-heading text-gray-900 mb-6 tracking-tight">
-          Making the Law Clear for <span class="text-slate-800">Dzaleka</span>
-        </h1>
-        <p class="text-xl text-gray-600 leading-relaxed">
-          The Rights Navigator helps you understand the laws, rules, and rights that affect your daily life as a refugee in Malawi.
-        </p>
-      </div>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <CollectionHeader
+    title="About the Rights Navigator"
+    description="Learn about the laws, rules and rights that affect daily life for refugees in Malawi."
+    breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Rights Navigator', href: '/rights-navigator' }, { label: 'About the Rights Navigator' }]}
+  />
+  <div class="bg-slate-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
       <!-- Values Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
         {features.map(feature => (
           <div class="bg-white p-5 sm:p-8 rounded border border-gray-200">
             <h2 class="text-xl font-bold text-gray-900 mb-3 font-heading">{feature.title}</h2>
@@ -52,7 +42,7 @@ const features = [
       </div>
 
       <!-- Content Split -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-10">
         <div>
            <h2 class="text-3xl font-bold text-gray-900 font-heading mb-6">Why we built this</h2>
            <div class="prose prose-lg text-gray-600">

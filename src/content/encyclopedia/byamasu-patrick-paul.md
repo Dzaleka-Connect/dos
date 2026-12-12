@@ -19,9 +19,6 @@ facts:
     value: "Reinforcement learning, autonomous multi-agent systems, voice AI, hardware engineering"
   - label: "Location"
     value: "Lilongwe / Dzaleka Refugee Camp, Malawi"
-sameAs:
-  - "https://rexplore.ai"
-  - "https://dzalekaconnect.com/portfolio/adai-circle/"
 sources:
   - title: "Rexplore Research Labs Official Site"
     publisher: "Rexplore Research Labs"

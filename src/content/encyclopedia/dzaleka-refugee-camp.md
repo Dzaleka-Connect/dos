@@ -42,7 +42,6 @@ lastReviewed: 2026-07-13
 sameAs:
   - "https://www.wikidata.org/wiki/Q135224742"
   - "https://en.wikipedia.org/wiki/Dzaleka_Refugee_Camp"
-  - "https://www.unhcr.org/us/where-we-work/countries/malawi"
 geo:
   latitude: -13.6628138
   longitude: 33.8704301

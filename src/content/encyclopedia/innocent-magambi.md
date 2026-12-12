@@ -12,9 +12,6 @@ featured: true
 status: "reviewed"
 datePublished: 2026-07-13
 lastReviewed: 2026-07-13
-sameAs:
-  - "https://inuaadvocacy.org/home/story/"
-  - "https://thereishopemalawi.org/team/"
 facts:
   - label: "Born"
     value: "1972, Democratic Republic of the Congo"
